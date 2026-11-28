@@ -1,94 +1,48 @@
 <!--
-  ESPAÇO DA FOTO
-  1. Salve sua imagem em assets/eu.png (ou .jpg) neste repositório.
-  2. Na linha <img> logo abaixo, apague as marcas de comentário do começo e do fim.
-  O align="right" põe a foto à direita, com o texto correndo ao lado.
-  Uma largura de 200 a 260 px fica boa no desktop e no celular.
+  As imagens deste README são SVGs em assets/, geradas por assets/gerar.py.
+  Para mudar um texto delas: edite o começo do gerar.py e rode `python assets/gerar.py`.
 -->
-<!-- <img src="assets/eu.png" alt="Gabriel" width="230" align="right"> -->
 
-# Gabriel Pegoraro
+<p align="center">
+  <img src="assets/cabecalho.svg" width="100%" alt="Gabriel Pegoraro">
+</p>
 
-**Engenheiro de processos de dia. Construtor de ferramentas no resto do tempo.**
-São Paulo · 25 anos
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-projetos-escuro.svg">
+  <img src="assets/secao-projetos-claro.svg" width="100%" alt="projetos">
+</picture>
 
-Passo o dia olhando processos e fazendo a mesma pergunta: *por que isso ainda é feito à mão?*
-Quando a resposta é "porque ninguém parou pra fazer", eu paro e faço.
+<p align="center">
+  <a href="https://github.com/pegorarogabriel/prospector-agente"><img src="assets/projeto-prospector.svg" width="32%" alt="prospector-agente: caça frete em posts públicos e me entrega no Telegram"></a>
+  <img src="assets/projeto-fretio.svg" width="32%" alt="Fretio: gestão de frota que mostra quanto sobra no fim do mês">
+  <img src="assets/projeto-caderno.svg" width="32%" alt="Caderno do cliente: vira a conversa com o cliente num mood board editável">
+</p>
 
-Comecei automatizando tarefa chata com Python e robô. No caminho descobri que o código resolve só metade do problema: a outra metade é entender o processo. Hoje eu junto as duas coisas, no trabalho e nos projetos que faço por conta própria.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-sobre-escuro.svg">
+  <img src="assets/secao-sobre-claro.svg" width="100%" alt="sobre">
+</picture>
 
-Gosto de coisa que **roda no mundo real, com gente de verdade usando**: o sistema que a transportadora da minha família usa todo mês, a ferramenta que uma arquiteta testa e me devolve feedback no mesmo dia, o agente que me manda oportunidade no celular de manhã.
+<!--
+  ESPAÇO DA FOTO
+  Salve sua foto em assets/eu.png (quadrada) e troque
+  src="assets/avatar.svg" por src="assets/eu.png" na linha abaixo.
+-->
+<p align="center">
+  <img src="assets/avatar.svg" width="23%" alt="Gabriel">
+  <img src="assets/sobre.svg" width="76%" alt="Oi, eu sou o Gabriel. Aprendi a programar no técnico, fui estudar marketing na USP e me encontrei no meio do caminho: nos processos. Hoje desenho soluções e lidero um time técnico em operações. Fora do expediente, construo as minhas próprias ferramentas. São Paulo, 25.">
+</p>
 
-<br clear="right">
-
-## 🧭 Como eu construo
-
-- **O sistema faz o trabalho pesado, a pessoa só decide.** Quase tudo que eu faço termina numa fila curta de decisões, não num relatório gigante.
-- **Regra simples antes de IA, IA antes de modelo treinado.** Se dá pra resolver com um `if`, é um `if`. LLM entra onde regra não alcança.
-- **Teto de custo escrito no código.** Orçamento não é esperança: é uma verificação antes de cada chamada paga.
-- **Mapa antes de sair andando.** A arquitetura vai pra um documento antes de virar código, e muda junto com ele.
-- **Aprender construindo.** Cada projeto é desculpa pra aprender algo novo de verdade: Git, arquitetura limpa, agentes, deploy.
-
-## 🗺️ Projetos
-
-### [prospector-agente](https://github.com/pegorarogabriel/prospector-agente) · público
-
-Um agente que procura oportunidades de **agregamento de caminhão e frete** em posts públicos, joga fora o lixo e me manda só o que vale a pena no Telegram. Eu respondo ✓ ou ✗ com um motivo, e isso ensina o agente a buscar e filtrar melhor na semana seguinte.
-
-- Escolhe onde buscar com **Thompson Sampling**: cada termo de busca tem um placar, e os que acertam ganham mais orçamento.
-- Triagem em camadas: regras fixas (idade, região, duplicados) e depois um **LLM juiz** que justifica cada decisão.
-- Um **agente semanal em LangGraph** lê meus motivos de rejeição, propõe ajustes e testa cada um contra o histórico antes de aplicar. Com guardrails em código e botão de desfazer.
-- Roda sozinho no GitHub Actions, sem servidor. Nenhum dado coletado entra no repositório.
-
-`Python` `LangGraph` `Claude API` `PostgreSQL` `GitHub Actions` `Telegram Bot API`
-
-### Fretio · em produção
-
-Sistema de gestão de frota que criei para a transportadora da minha família. Responde a pergunta que importa para quem tem caminhão: **quanto sobra no fim do mês** depois de diesel, manutenção e parcela. Lançamento de rotas, manutenção parcelada, abastecimento, fluxo de caixa por conta, DRE mensal e relatórios por motorista e caminhão. Roda em servidor próprio com cerca de 200 rotas por mês, e foi pensado como white-label para outras transportadoras.
-
-`Python` `Flask` `JavaScript` `nginx` `systemd`
-
-### Caderno do cliente · em construção
-
-Ferramenta para escritórios de arquitetura: transforma o que o cliente trouxe numa reunião (conversa gravada, prints, fotos, pastas do Pinterest) num **mood board editável peça por peça**, sem a IA recriar tudo a cada ajuste. No fim sai um PDF de apresentação. Quem valida é quem usa: uma arquiteta, toda semana.
-
-`Next.js` `TypeScript` `Claude API` `Supabase` `Tailwind`
-
-<details>
-<summary><b>Mais pra trás no mapa</b></summary>
+<img src="assets/trilha.svg" width="100%" alt="De 2017 pra cá. 2017, técnico em informática: primeiro código, não larguei mais. 2021, processos: descobri que todo fluxo tem um atalho escondido. 2023, primeiro robô: três pessoas no ctrl+c / ctrl+v viraram 30 minutos. 2025, engenheiro de processos: eu desenho a máquina, o time monta. Agora, projetos próprios: os três aí de cima.">
 
 <br>
 
-- **FacebookProspector**: a primeira versão do prospector. Coletava, filtrava e montava uma fila de triagem, mas dependia de eu revisar tudo à mão. Foi olhando as minhas próprias decisões nele que eu percebi que precisava de regras antes de modelo, e depois de um agente que aprende com o meu feedback. Virou o `prospector-agente`.
-- **Robôs no trabalho**: automações em Python, SAP e Power Platform que tiram gente de tarefa repetitiva. Não dá pra abrir o código, mas é de onde vem quase tudo que eu sei sobre processo.
-
-</details>
-
-## 🎒 Inventário
-
-| | |
-|---|---|
-| **Linguagens** | Python, TypeScript, JavaScript, SQL |
-| **IA** | Claude (API e Claude Code), LangGraph, LangChain, agentes com ferramentas e guardrails |
-| **Back-end e dados** | FastAPI, Flask, SQLAlchemy, PostgreSQL, SQLite, Supabase, AWS (Athena, Glue, QuickSight) |
-| **Front-end** | Next.js, React, Tailwind |
-| **Infra** | Linux, nginx, systemd, GitHub Actions |
-| **Processos** | Lean Six Sigma (Green Belt), BPMN, mapeamento AS-IS / TO-BE |
-
-## 🔭 Agora
-
-- Deixando o `prospector-agente` rodar uma semana inteira sozinho, do jeito que foi desenhado.
-- Estudando arquitetura limpa e agentes que aprendem com feedback humano.
-- Aprendendo a abrir o meu trabalho: este perfil é parte disso.
-
-## 🎮 Fora do terminal
-
-Videogame, principalmente os que te largam num mundo sem mapa e deixam você se perder até entender como ele funciona. Você morre, volta, acha um atalho que estava ali o tempo todo.
-
-Desconfio que é o mesmo motivo de eu gostar de engenharia: todo processo tem um atalho escondido esperando alguém achar.
-
----
-
 <p align="center">
-  <a href="https://www.linkedin.com/in/gabrielpegoraro">LinkedIn</a>
+  <a href="mailto:gabrielpegoraro2@gmail.com"><img src="assets/botao-email.svg" height="48" alt="E-mail: gabrielpegoraro2@gmail.com"></a>
+  &nbsp;
+  <a href="https://www.linkedin.com/in/gabrielpegoraro"><img src="assets/botao-linkedin.svg" height="48" alt="LinkedIn"></a>
+  &nbsp;
+  <a href="https://github.com/pegorarogabriel?tab=repositories"><img src="assets/botao-github.svg" height="48" alt="Repositórios"></a>
 </p>
+
+<img src="assets/rodape.svg" width="100%" alt="Progresso salvo.">

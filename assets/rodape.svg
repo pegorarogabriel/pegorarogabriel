@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="70" viewBox="0 0 1200 70" role="img" aria-label="Progresso salvo.">
+<title>Progresso salvo.</title>
+<style>
+  .vivo { animation: vivo 3s ease-in-out infinite; }
+  @keyframes vivo { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<rect x="0" y="35.0" width="450.0" height="1" fill="#9d80ff" opacity=".25"/>
+<rect x="750.0" y="35.0" width="450.0" height="1" fill="#9d80ff" opacity=".25"/>
+<text x="600.0" y="41.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" letter-spacing="2" fill="#9d80ff">progresso salvo<tspan class="vivo" fill="#39ff88"> ●</tspan></text>
+</svg>
