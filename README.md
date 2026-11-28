@@ -1,7 +1,7 @@
 <!--
   ESPAÇO DA FOTO
   1. Salve sua imagem em assets/eu.png (ou .jpg) neste repositório.
-  2. Tire o "<!--" e o "-->" que envolvem a linha <img> logo abaixo.
+  2. Na linha <img> logo abaixo, apague as marcas de comentário do começo e do fim.
   O align="right" põe a foto à direita, com o texto correndo ao lado.
   Uma largura de 200 a 260 px fica boa no desktop e no celular.
 -->
