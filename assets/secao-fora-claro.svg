@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="56" viewBox="0 0 1200 56" role="img" aria-label="fora do terminal">
-<title>fora do terminal</title>
-<style>
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-</style>
-<polygon points="12,17.0 26,17.0 20,39.0 6,39.0" fill="#6b3fd1"/>
-<text x="44" y="35.0" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="20" letter-spacing="1" fill="#1d1726"><tspan fill="#6b3fd1">//</tspan> fora do terminal</text>
-<rect x="300" y="28.0" width="892" height="1" fill="#d9d3e6"/>
-</svg>

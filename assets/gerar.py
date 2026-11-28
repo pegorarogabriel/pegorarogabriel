@@ -41,10 +41,7 @@ SEM_MOVIMENTO = """
 
 # ---------------------------------------------------------------- dados
 NOME = "Gabriel Pegoraro"
-FRASE = "Engenheiro de processos de dia."
-FRASE_2 = "Construtor de ferramentas no resto do tempo."
 PROMPT = "~/pegoraro"
-REGRA = "regra nº1: um if antes de uma IA"
 
 PROJETOS = {
     "prospector": dict(
@@ -64,68 +61,43 @@ PROJETOS = {
     ),
 }
 
-FORA = [
-    ("terminal", "no automático", "Viu alguém repetindo tarefa pela décima vez? Vira script."),
-    ("mascara", "sem mapa", "Jogo bom é o que te larga perdido até achar o atalho."),
-    ("pino", "base", "São Paulo, 25. Engenharia, tech e open source."),
+SOBRE_TITULO = "Oi, eu sou o Gabriel."
+SOBRE = [
+    "Aprendi a programar no técnico, fui estudar marketing na USP",
+    "e me encontrei no meio do caminho: nos processos.",
+    "Hoje desenho soluções e lidero um time técnico em operações.",
+    "Fora do expediente, construo as minhas próprias ferramentas.",
+]
+SOBRE_PE = "São Paulo, 25  ·  fora do terminal, perdido em jogo sem mapa"
+
+# (quando, título, detalhe) da trilha da carreira; o último é o "agora"
+TRILHA = [
+    ("2017", "técnico em informática", "primeiro código, na ETEC"),
+    ("2021", "processos", "estágio mapeando fluxo e KPI"),
+    ("2023", "primeiro robô", "3 pessoas copiando dado viraram 30 min por dia"),
+    ("2025", "engenheiro de processos", "desenho a solução e lidero quem constrói"),
+    ("agora", "projetos próprios", "os três aí de cima"),
 ]
 
 SECOES = {
     "projetos": "projetos",
-    "fora": "fora do terminal",
+    "sobre": "sobre",
 }
 
 
 # ---------------------------------------------------------------- pixel art
-# Cada letra é uma cor; ponto é vazio.
-TUNICA = [
-    "...KK..KK...",
-    "..KKKKKKKK..",
-    ".KKKKKKKKKK.",
-    "KKKKKKKKKKKK",
-    "KK.KKKKKK.KK",
-    "...KKKKKK...",
-    "...BBBLBB...",
-    "...KKKKKK...",
-    "..KKKKKKKK..",
-    "..KKDKKDKK..",
-    ".KKKKKKKKKK.",
+# Cada letra é uma cor; ponto é vazio. O gorro fica escondido num canto do cabeçalho.
+GORRO = [
+    "KK..........",
+    ".KK.........",
+    "..KKK.......",
+    "..KKKK......",
+    "...KKKKK....",
+    "...KKKKKKK..",
+    "..KKKKKKKKK.",
+    ".DDDDDDDDDDD",
 ]
-MASCARA = [
-    "R.........R",
-    "RL.......LR",
-    "RLR.....RLR",
-    "RRRRRRRRRRR",
-    "RR..RRR..RR",
-    "RRRRRRRRRRR",
-    ".RRRRRRRRR.",
-    "..RRRRRRR..",
-    "...RRRRR...",
-    "....RNR....",
-]
-TERMINAL_PX = [
-    "WWWWWWWWWWW",
-    "W.........W",
-    "W.G.......W",
-    "W..G......W",
-    "W.G..GGG..W",
-    "W.........W",
-    "WWWWWWWWWWW",
-]
-PINO = [
-    "...KKKK...",
-    "..KKKKKK..",
-    ".KKK..KKK.",
-    ".KKK..KKK.",
-    "..KKKKKK..",
-    "...KKKK...",
-    "....KK....",
-    ".....K....",
-]
-CORES_PX = {
-    "K": KOKIRI, "D": "#1f5c44", "B": "#1a1424", "L": LILAS,
-    "R": ROXO, "N": NOITE, "W": LILAS, "G": TERMINAL,
-}
+CORES_PX = {"K": KOKIRI, "D": "#1f5c44"}
 
 
 def pixels(mapa: list[str], x: float, y: float, p: float, classe: str = "") -> str:
@@ -228,13 +200,13 @@ def grava(nome: str, conteudo: str) -> None:
 
 # ---------------------------------------------------------------- peças
 def cabecalho() -> None:
-    L, A = 1200, 360
-    pts, css_pts = particulas(560, A, 12, 7, x0=0)
+    L, A = 1200, 250
+    pts, css_pts = particulas(560, A, 10, 7, x0=0)
 
     # faixas inclinadas que passam devagar atrás do bloco de código
     faixas = "".join(
         f'<polygon class="fx{i}" points="{x},0 {x + w},0 {x + w - 160},{A} {x - 160},{A}" fill="{ROXO}" fill-opacity="{op}"/>'
-        for i, (x, w, op) in enumerate(((860, 70, .10), (960, 26, .14), (1040, 120, .06)))
+        for i, (x, w, op) in enumerate(((880, 70, .10), (980, 26, .14), (1060, 120, .06)))
     )
     css = "".join(
         f"\n  .fx{i} {{ animation: fx{i} {d}s ease-in-out infinite alternate; }}"
@@ -245,7 +217,7 @@ def cabecalho() -> None:
     # bloco de caracteres: cada coluna tem um brilho que desce sem pressa
     rnd = random.Random(5)
     simbolos = "0123456789abcdef{}<>/=;:+*"
-    cols, linhas, x_ini, y_ini, dx, dy = 9, 11, 900, 70, 28, 22
+    cols, linhas, x_ini, y_ini, dx, dy = 9, 8, 900, 52, 28, 22
     ciclo = 14
     glifos = []
     for c in range(cols):
@@ -264,7 +236,7 @@ def cabecalho() -> None:
   @keyframes brilha {{ 0% {{ fill: {TERMINAL}; opacity: .9; }} 4% {{ fill: {ROXO_LUZ}; opacity: .16; }} 100% {{ fill: {ROXO_LUZ}; opacity: .16; }} }}
   .cursor {{ animation: pisca 1.2s steps(1) infinite; }}
   @keyframes pisca {{ 50% {{ opacity: 0; }} }}
-  .tunica {{ animation: flutua 7s ease-in-out infinite; }}
+  .gorro {{ animation: flutua 7s ease-in-out infinite; }}
   @keyframes flutua {{ 50% {{ transform: translateY(-4px); }} }}{css_pts}"""
 
     x_prompt_fim = 72 + largura_mono(PROMPT, 18) + 10
@@ -273,14 +245,11 @@ def cabecalho() -> None:
 <g clip-path="url(#corte)">{faixas}</g>
 {pts}
 {''.join(glifos)}
-{pixels(TUNICA, 1110, 290, 3.5, "tunica")}
-<text x="72" y="84" font-family="{MONO}" font-size="18" fill="{LILAS}">{escape(PROMPT)}</text>
-<rect class="cursor" x="{x_prompt_fim:.0f}" y="69" width="10" height="19" fill="{TERMINAL}"/>
-<text x="68" y="168" font-family="{SG}" font-size="78" font-weight="700" fill="{TINTA}" letter-spacing="-2">{escape(NOME)}</text>
-<text x="72" y="216" font-family="{SG}" font-size="28" fill="{TINTA}">{escape(FRASE)}</text>
-<text x="72" y="252" font-family="{SG}" font-size="28" fill="{LILAS}">{escape(FRASE_2)}</text>
-<text x="72" y="310" font-family="{MONO}" font-size="16" fill="{LILAS}"><tspan fill="{TERMINAL}">$</tspan> {escape(REGRA)}</text>"""
-    grava("cabecalho.svg", svg(L, A, corpo, f"{NOME}: {FRASE} {FRASE_2}", css))
+{pixels(GORRO, 1100, 184, 4, "gorro")}
+<text x="72" y="94" font-family="{MONO}" font-size="18" fill="{LILAS}">{escape(PROMPT)}</text>
+<rect class="cursor" x="{x_prompt_fim:.0f}" y="79" width="10" height="19" fill="{TERMINAL}"/>
+<text x="68" y="180" font-family="{SG}" font-size="80" font-weight="700" fill="{TINTA}" letter-spacing="-2">{escape(NOME)}</text>"""
+    grava("cabecalho.svg", svg(L, A, corpo, NOME, css))
 
 
 def avatar() -> None:
@@ -301,17 +270,15 @@ def avatar() -> None:
 def secao(chave: str) -> None:
     """Título de seção em duas versões (fundo claro e escuro do GitHub)."""
     rotulo = SECOES[chave]
-    L, A = 1200, 56
-    for tema, cor_txt, cor_barra, cor_linha in (
-        ("escuro", TINTA, ROXO_LUZ, BORDA),
-        ("claro", "#1d1726", ROXO, "#d9d3e6"),
+    L, A = 1200, 60
+    for tema, cor_txt, cor_linha in (
+        ("escuro", ROXO_LUZ, BORDA),
+        ("claro", ROXO, "#d9d3e6"),
     ):
-        texto = f"// {rotulo}"
-        x_fim = 44 + largura_mono(texto, 20) + 24
-        corpo = f"""<polygon points="12,{A / 2 - 11} 26,{A / 2 - 11} 20,{A / 2 + 11} 6,{A / 2 + 11}" fill="{cor_barra}"/>
-<text x="44" y="{A / 2 + 7}" font-family="{MONO}" font-size="20" letter-spacing="1" fill="{cor_txt}"><tspan fill="{cor_barra}">//</tspan> {escape(rotulo)}</text>
-<rect x="{x_fim:.0f}" y="{A / 2}" width="{L - x_fim - 8:.0f}" height="1" fill="{cor_linha}"/>"""
-        grava(f"secao-{chave}-{tema}.svg", svg(L, A, corpo, rotulo, fontes=False))
+        x_fim = 8 + len(rotulo) * 26 * 0.56 + 24
+        corpo = f"""<text x="6" y="{A / 2 + 9}" font-family="{SG}" font-size="28" font-weight="700" letter-spacing="-.3" fill="{cor_txt}">{escape(rotulo)}</text>
+<rect x="{x_fim:.0f}" y="{A / 2 + 1}" width="{L - x_fim - 8:.0f}" height="1" fill="{cor_linha}"/>"""
+        grava(f"secao-{chave}-{tema}.svg", svg(L, A, corpo, rotulo))
 
 
 # ---------------------------------------------------------------- ilustrações dos cartões
@@ -398,37 +365,65 @@ def cartao(chave: str, ilustra) -> None:
     grava(f"projeto-{chave}.svg", svg(L, A, corpo, f"{p['titulo']}: {p['texto']}", css + CSS_VIVO))
 
 
-def fora() -> None:
-    """Os três quadradinhos de "fora do terminal"."""
+def sobre() -> None:
+    """Quem é ele: um parágrafo curto, ao lado da foto."""
     L, A = 1000, 300
-    larg, gap = 312, 18
-    icones = {"terminal": TERMINAL_PX, "mascara": MASCARA, "pino": PINO}
-    el, css = [], ""
-    for i, (icone, titulo, texto) in enumerate(FORA):
-        x = i * (larg + gap)
-        mapa = icones[icone]
-        el.append(f'<rect x="{x + 0.5}" y="0.5" width="{larg - 1}" height="{A - 1}" rx="16" fill="{CAIXA}" stroke="{BORDA}"/>')
-        el.append(pixels(mapa, x + 28, 30, 5, f"ic{i}"))
-        el.append(f'<text x="{x + 28}" y="136" font-family="{SG}" font-size="30" font-weight="700" fill="{TINTA}" letter-spacing="-.5">{escape(titulo)}</text>')
-        linhas = quebra(texto, 24)
-        assert len(linhas) <= 3, f"texto de '{titulo}' passou de 3 linhas"
-        for k, linha in enumerate(linhas):
-            el.append(f'<text x="{x + 28}" y="{180 + k * 31}" font-family="{SG}" font-size="22" fill="{LILAS}">{escape(linha)}</text>')
-        css += (f"\n  .ic{i} {{ animation: ic 8s ease-in-out {i * 1.3:.1f}s infinite; }}")
-    css += "\n  @keyframes ic { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } 90% { transform: translateY(0); } }"
-    grava("fora.svg", svg(L, A, "\n".join(el), "Fora do terminal: " + " ".join(f"{t}: {x}" for _, t, x in FORA), css))
+    linhas = "".join(
+        f'<text x="40" y="{128 + i * 34}" font-family="{SG}" font-size="23" fill="{LILAS}">{escape(l)}</text>'
+        for i, l in enumerate(SOBRE)
+    )
+    corpo = f"""<defs><linearGradient id="fs" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="{ROXO}" stop-opacity=".22"/><stop offset=".6" stop-color="{CAIXA}"/><stop offset="1" stop-color="{NOITE}"/>
+</linearGradient></defs>
+<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}"/>
+<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="url(#fs)" stroke="{BORDA}"/>
+<text x="40" y="76" font-family="{SG}" font-size="36" font-weight="700" fill="{TINTA}" letter-spacing="-.5">{escape(SOBRE_TITULO)}</text>
+{linhas}
+<circle cx="45" cy="{A - 34}" r="4" fill="{TERMINAL}" class="vivo"/>
+<text x="60" y="{A - 29}" font-family="{MONO}" font-size="15" fill="{ROXO_LUZ}">{escape(SOBRE_PE)}</text>"""
+    grava("sobre.svg", svg(L, A, corpo, SOBRE_TITULO + " " + " ".join(SOBRE) + " " + SOBRE_PE, CSS_VIVO))
+
+
+def trilha() -> None:
+    """A carreira numa linha só, com um ponto andando devagar até o "agora"."""
+    L, A = 1200, 230
+    n = len(TRILHA)
+    passo = L / n
+    xs = [passo / 2 + i * passo for i in range(n)]
+    y = 62
+    el = [f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
+          f'<line x1="{xs[0]}" y1="{y}" x2="{xs[-1]}" y2="{y}" stroke="{ROXO}" stroke-opacity=".5" stroke-width="2"/>',
+          f'<circle class="anda" cx="{xs[0]}" cy="{y}" r="4" fill="{TERMINAL}" filter="url(#brilho)"/>']
+    for i, (quando, titulo, detalhe) in enumerate(TRILHA):
+        x = xs[i]
+        ultimo = i == n - 1
+        if ultimo:
+            el.append(f'<circle cx="{x}" cy="{y}" r="14" fill="none" stroke="{ROXO_LUZ}" class="pulso"/>')
+        el.append(f'<circle cx="{x}" cy="{y}" r="7" fill="{ROXO_LUZ if ultimo else NOITE}" stroke="{ROXO_LUZ}" stroke-width="2"/>')
+        el.append(f'<text x="{x}" y="{y - 24}" text-anchor="middle" font-family="{MONO}" font-size="15" letter-spacing="1" fill="{ROXO_LUZ}">{escape(quando)}</text>')
+        tam = 21 if len(titulo) <= 18 else 19
+        el.append(f'<text x="{x}" y="{y + 50}" text-anchor="middle" font-family="{SG}" font-size="{tam}" font-weight="700" fill="{TINTA}">{escape(titulo)}</text>')
+        for k, linha in enumerate(quebra(detalhe, 22)):
+            el.append(f'<text x="{x}" y="{y + 82 + k * 24}" text-anchor="middle" font-family="{SG}" font-size="17" fill="{LILAS}">{escape(linha)}</text>')
+        assert len(quebra(detalhe, 22)) <= 3, detalhe
+    css = f"""
+  .anda {{ animation: anda 16s ease-in-out infinite; }}
+  @keyframes anda {{ 0% {{ transform: translateX(0); opacity: 0; }} 8% {{ opacity: 1; }} 85% {{ transform: translateX({xs[-1] - xs[0]:.0f}px); opacity: 1; }} 100% {{ transform: translateX({xs[-1] - xs[0]:.0f}px); opacity: 0; }} }}
+  .pulso {{ transform-origin: {xs[-1]:.0f}px {y}px; animation: pulso 3.2s ease-out infinite; }}
+  @keyframes pulso {{ 0% {{ transform: scale(.6); opacity: .9; }} 100% {{ transform: scale(1.8); opacity: 0; }} }}"""
+    defs = f"""<defs><filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>"""
+    titulo = "Trilha: " + "; ".join(f"{q}, {t}: {d}" for q, t, d in TRILHA)
+    grava("trilha.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
 
 
 def botoes() -> None:
-    for chave, rotulo, simbolo in (
-        ("email", "E-MAIL", "@"),
-        ("linkedin", "LINKEDIN", "in"),
-        ("github", "REPOS", "/"),
-    ):
+    for chave, rotulo in (("email", "e-mail"), ("linkedin", "linkedin"), ("github", "repositórios")):
         L, A = 220, 56
-        corpo = f"""<polygon points="12,1 {L - 1},1 {L - 12},{A - 1} 1,{A - 1}" fill="{NOITE}" stroke="{ROXO_LUZ}" stroke-opacity=".6" stroke-width="1.5"/>
-<text x="38" y="{A / 2 + 6}" text-anchor="middle" font-family="{SG}" font-size="18" font-weight="700" fill="{TERMINAL}">{simbolo}</text>
-<text x="{(L + 50) / 2}" y="{A / 2 + 6}" text-anchor="middle" font-family="{MONO}" font-size="16" letter-spacing="3" fill="{TINTA}">{rotulo}</text>"""
+        corpo = f"""<rect x=".75" y=".75" width="{L - 1.5}" height="{A - 1.5}" rx="12" fill="{NOITE}" stroke="{BORDA}" stroke-width="1.5"/>
+<text x="24" y="{A / 2 + 7}" font-family="{SG}" font-size="19" font-weight="700" fill="{TINTA}">{escape(rotulo)}</text>
+<text x="{L - 24}" y="{A / 2 + 7}" text-anchor="end" font-family="{SG}" font-size="19" fill="{ROXO_LUZ}">→</text>"""
         grava(f"botao-{chave}.svg", svg(L, A, corpo, rotulo.capitalize()))
 
 
@@ -448,6 +443,7 @@ if __name__ == "__main__":
     cartao("prospector", ilustra_radar)
     cartao("fretio", ilustra_barras)
     cartao("caderno", ilustra_leque)
-    fora()
+    sobre()
+    trilha()
     botoes()
     rodape()

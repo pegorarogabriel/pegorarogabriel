@@ -4,7 +4,7 @@
 -->
 
 <p align="center">
-  <img src="assets/cabecalho.svg" width="100%" alt="Gabriel Pegoraro. Engenheiro de processos de dia. Construtor de ferramentas no resto do tempo.">
+  <img src="assets/cabecalho.svg" width="100%" alt="Gabriel Pegoraro">
 </p>
 
 <picture>
@@ -19,8 +19,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-fora-escuro.svg">
-  <img src="assets/secao-fora-claro.svg" width="100%" alt="fora do terminal">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-sobre-escuro.svg">
+  <img src="assets/secao-sobre-claro.svg" width="100%" alt="sobre">
 </picture>
 
 <!--
@@ -30,8 +30,12 @@
 -->
 <p align="center">
   <img src="assets/avatar.svg" width="23%" alt="Gabriel">
-  <img src="assets/fora.svg" width="76%" alt="No automático: viu alguém repetindo tarefa pela décima vez? Vira script. Sem mapa: jogo bom é o que te larga perdido até achar o atalho. Base: São Paulo, 25. Engenharia, tech e open source.">
+  <img src="assets/sobre.svg" width="76%" alt="Oi, eu sou o Gabriel. Aprendi a programar no técnico, fui estudar marketing na USP e me encontrei no meio do caminho: nos processos. Hoje desenho soluções e lidero um time técnico em operações. Fora do expediente, construo as minhas próprias ferramentas. São Paulo, 25.">
 </p>
+
+<img src="assets/trilha.svg" width="100%" alt="Trilha: 2017, técnico em informática. 2021, processos. 2023, primeiro robô: 3 pessoas copiando dado viraram 30 minutos por dia. 2025, engenheiro de processos. Agora, projetos próprios.">
+
+<br>
 
 <p align="center">
   <a href="mailto:gabrielpegoraro2@gmail.com"><img src="assets/botao-email.svg" height="48" alt="E-mail: gabrielpegoraro2@gmail.com"></a>
