@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="64" viewBox="0 0 1200 64" role="img" aria-label="FORA DO TERMINAL">
-<title>FORA DO TERMINAL</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="56" viewBox="0 0 1200 56" role="img" aria-label="fora do terminal">
+<title>fora do terminal</title>
 <style>
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
-<defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#9be7ff" stop-opacity=".55"/><stop offset="1" stop-color="#9be7ff" stop-opacity="0"/></linearGradient></defs>
-<rect x="22" y="25.0" width="14" height="14" transform="rotate(45 29 32.0)" fill="none" stroke="#9be7ff" stroke-width="2"/>
-<text x="62" y="39.0" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="20" letter-spacing="3" fill="#e9edf5"><tspan fill="#9be7ff">05</tspan>  FORA DO TERMINAL</text>
-<rect x="330" y="32.0" width="860" height="1.5" fill="url(#l)"/>
+<polygon points="12,17.0 26,17.0 20,39.0 6,39.0" fill="#9d80ff"/>
+<text x="44" y="35.0" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="20" letter-spacing="1" fill="#ece8f4"><tspan fill="#9d80ff">//</tspan> fora do terminal</text>
+<rect x="300" y="28.0" width="892" height="1" fill="#2b2539"/>
 </svg>
