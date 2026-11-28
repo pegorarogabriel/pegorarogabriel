@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/pegorarogabriel/prospector-agente"><img src="assets/projeto-prospector.svg" width="32%" alt="prospector-agente: caça frete em posts públicos e me entrega no Telegram"></a>
-  <a href="https://github.com/pegorarogabriel/fretio"><img src="assets/projeto-fretio.svg" width="32%" alt="Fretio: gestão de frota que mostra quanto sobra no fim do mês"></a>
+  <img src="assets/projeto-fretio.svg" width="32%" alt="Fretio: gestão de frota que mostra quanto sobra no fim do mês">
   <img src="assets/projeto-caderno.svg" width="32%" alt="Caderno do cliente: vira a conversa com o cliente num mood board editável">
 </p>
 
@@ -33,7 +33,7 @@
   <img src="assets/sobre.svg" width="76%" alt="Oi, eu sou o Gabriel. Aprendi a programar no técnico, fui estudar marketing na USP e me encontrei no meio do caminho: nos processos. Hoje desenho soluções e lidero um time técnico em operações. Fora do expediente, construo as minhas próprias ferramentas. São Paulo, 25.">
 </p>
 
-<img src="assets/trilha.svg" width="100%" alt="Trilha: 2017, técnico em informática. 2021, processos. 2023, primeiro robô: 3 pessoas copiando dado viraram 30 minutos por dia. 2025, engenheiro de processos. Agora, projetos próprios.">
+<img src="assets/trilha.svg" width="100%" alt="De 2017 pra cá. 2017, técnico em informática: primeiro código, não larguei mais. 2021, processos: descobri que todo fluxo tem um atalho escondido. 2023, primeiro robô: três pessoas no ctrl+c / ctrl+v viraram 30 minutos. 2025, engenheiro de processos: eu desenho a máquina, o time monta. Agora, projetos próprios: os três aí de cima.">
 
 <br>
 

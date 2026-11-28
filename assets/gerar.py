@@ -70,14 +70,16 @@ SOBRE = [
 ]
 SOBRE_PE = "São Paulo, 25  ·  fora do terminal, perdido em jogo sem mapa"
 
-# (quando, título, detalhe) da trilha da carreira; o último é o "agora"
+# a trilha da carreira: (quando, o quê, uma linha)
+TRILHA_TITULO = "de 2017 pra cá"
 TRILHA = [
-    ("2017", "técnico em informática", "primeiro código, na ETEC"),
-    ("2021", "processos", "estágio mapeando fluxo e KPI"),
-    ("2023", "primeiro robô", "3 pessoas copiando dado viraram 30 min por dia"),
-    ("2025", "engenheiro de processos", "desenho a solução e lidero quem constrói"),
-    ("agora", "projetos próprios", "os três aí de cima"),
+    ("2017", "técnico em informática", "primeiro código. não larguei mais."),
+    ("2021", "processos", "descobri que todo fluxo tem um atalho escondido."),
+    ("2023", "primeiro robô", "três pessoas no ctrl+c / ctrl+v viraram 30 min."),
+    ("2025", "engenheiro de processos", "eu desenho a máquina, o time monta."),
+    ("agora", "projetos próprios", "os três aí de cima."),
 ]
+TRILHA_RODAPE = "CENTRO · SP"
 
 SECOES = {
     "projetos": "projetos",
@@ -385,36 +387,68 @@ def sobre() -> None:
 
 
 def trilha() -> None:
-    """A carreira numa linha só, com um ponto andando devagar até o "agora"."""
-    L, A = 1200, 230
-    n = len(TRILHA)
-    passo = L / n
-    xs = [passo / 2 + i * passo for i in range(n)]
-    y = 62
-    el = [f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
-          f'<line x1="{xs[0]}" y1="{y}" x2="{xs[-1]}" y2="{y}" stroke="{ROXO}" stroke-opacity=".5" stroke-width="2"/>',
-          f'<circle class="anda" cx="{xs[0]}" cy="{y}" r="4" fill="{TERMINAL}" filter="url(#brilho)"/>']
-    for i, (quando, titulo, detalhe) in enumerate(TRILHA):
-        x = xs[i]
-        ultimo = i == n - 1
+    """A carreira numa lista seca: grão, grade fina, um clarão lento e o centro em linha fina no pé."""
+    L, A = 1200, 500
+    y0, passo = 138, 50
+    el = [
+        f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
+        # grade fina
+        "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{A}" stroke="{ROXO}" stroke-opacity=".07"/>' for x in range(100, L, 100)),
+        f'<g clip-path="url(#corteT)"><rect width="{L}" height="{A}" filter="url(#grao)" opacity=".10"/></g>',
+        # título
+        f'<text x="48" y="70" font-family="{SG}" font-size="34" font-weight="700" letter-spacing="-.5" fill="{TINTA}">{escape(TRILHA_TITULO)}</text>',
+        f'<line x1="48" y1="94" x2="{L - 48}" y2="94" stroke="{ROXO_LUZ}" stroke-opacity=".5"/>',
+    ]
+    for i, (quando, nome, nota) in enumerate(TRILHA):
+        y = y0 + i * passo
+        ultimo = i == len(TRILHA) - 1
+        el.append(f'<text x="48" y="{y}" font-family="{MONO}" font-size="16" letter-spacing="1" fill="{TERMINAL if ultimo else ROXO_LUZ}">{escape(quando)}</text>')
+        el.append(f'<text x="140" y="{y}" font-family="{SG}" font-size="21" font-weight="700" letter-spacing="1.5" fill="{TINTA}">{escape(nome.upper())}</text>')
+        el.append(f'<text x="520" y="{y}" font-family="{SG}" font-size="20" fill="{LILAS}">{escape(nota)}</text>')
         if ultimo:
-            el.append(f'<circle cx="{x}" cy="{y}" r="14" fill="none" stroke="{ROXO_LUZ}" class="pulso"/>')
-        el.append(f'<circle cx="{x}" cy="{y}" r="7" fill="{ROXO_LUZ if ultimo else NOITE}" stroke="{ROXO_LUZ}" stroke-width="2"/>')
-        el.append(f'<text x="{x}" y="{y - 24}" text-anchor="middle" font-family="{MONO}" font-size="15" letter-spacing="1" fill="{ROXO_LUZ}">{escape(quando)}</text>')
-        tam = 21 if len(titulo) <= 18 else 19
-        el.append(f'<text x="{x}" y="{y + 50}" text-anchor="middle" font-family="{SG}" font-size="{tam}" font-weight="700" fill="{TINTA}">{escape(titulo)}</text>')
-        for k, linha in enumerate(quebra(detalhe, 22)):
-            el.append(f'<text x="{x}" y="{y + 82 + k * 24}" text-anchor="middle" font-family="{SG}" font-size="17" fill="{LILAS}">{escape(linha)}</text>')
-        assert len(quebra(detalhe, 22)) <= 3, detalhe
+            el.append(f'<circle cx="{140 + len(nome) * 21 * 0.66 + 20:.0f}" cy="{y - 7}" r="4" fill="{TERMINAL}" class="vivo"/>')
+        else:
+            el.append(f'<line x1="48" y1="{y + 18}" x2="{L - 48}" y2="{y + 18}" stroke="{BORDA}" stroke-dasharray="2 6"/>')
+
+    # o centro de madrugada em linha fina: prédios atrás, viaduto na frente
+    base, deck = A - 34, A - 78
+    traco = f'fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".32" stroke-width="1"'
+    predios = [(48, 60, 34), (120, 40, 52), (172, 70, 26), (300, 46, 62), (360, 80, 38), (520, 54, 46),
+               (590, 36, 78), (640, 90, 32), (800, 50, 56), (862, 64, 40), (980, 44, 68), (1040, 70, 30)]
+    for x, w, h in predios:
+        el.append(f'<rect x="{x}" y="{deck - h}" width="{w}" height="{h}" {traco}/>')
+    alto = next(p for p in predios if p[2] == 78)
+    el.append(f'<line x1="{alto[0] + alto[1] / 2}" y1="{deck - 78}" x2="{alto[0] + alto[1] / 2}" y2="{deck - 98}" stroke="{ROXO_LUZ}" stroke-opacity=".32"/>')
+    rnd = random.Random(12)
+    for k in range(14):
+        x, w, h = rnd.choice(predios)
+        jx, jy = x + rnd.uniform(6, w - 12), deck - rnd.uniform(10, h - 10)
+        cls = ' class="janela"' if k == 3 else ""
+        cor = TERMINAL if k == 3 else ROXO_LUZ
+        el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="4" fill="{cor}" opacity=".45"{cls}/>')
+    el.append(f'<rect x="24" y="{deck}" width="{L - 48}" height="8" fill="{NOITE}" stroke="{ROXO_LUZ}" stroke-opacity=".45"/>')
+    for x in range(80, L - 40, 90):
+        el.append(f'<path d="M{x - 6},{deck + 8} L{x - 4},{base} M{x + 6},{deck + 8} L{x + 4},{base}" {traco}/>')
+    el.append(f'<line x1="24" y1="{base}" x2="{L - 24}" y2="{base}" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
+    el.append(f'<circle class="farol" cx="24" cy="{deck - 3}" r="2" fill="{ROXO_LUZ}"/>')
+    el.append(f'<text x="{L - 48}" y="{A - 12}" text-anchor="end" font-family="{MONO}" font-size="13" letter-spacing="3" fill="{LILAS}" opacity=".6">{escape(TRILHA_RODAPE)}</text>')
+    # strobe: um clarão fraco de vez em quando
+    el.append(f'<rect class="strobe" width="{L}" height="{A}" rx="16" fill="#ffffff"/>')
+
     css = f"""
-  .anda {{ animation: anda 16s ease-in-out infinite; }}
-  @keyframes anda {{ 0% {{ transform: translateX(0); opacity: 0; }} 8% {{ opacity: 1; }} 85% {{ transform: translateX({xs[-1] - xs[0]:.0f}px); opacity: 1; }} 100% {{ transform: translateX({xs[-1] - xs[0]:.0f}px); opacity: 0; }} }}
-  .pulso {{ transform-origin: {xs[-1]:.0f}px {y}px; animation: pulso 3.2s ease-out infinite; }}
-  @keyframes pulso {{ 0% {{ transform: scale(.6); opacity: .9; }} 100% {{ transform: scale(1.8); opacity: 0; }} }}"""
-    defs = f"""<defs><filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
-  <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter></defs>"""
-    titulo = "Trilha: " + "; ".join(f"{q}, {t}: {d}" for q, t, d in TRILHA)
+  .strobe {{ opacity: 0; animation: strobe 11s linear infinite; }}
+  @keyframes strobe {{ 0%, 88%, 90%, 92%, 100% {{ opacity: 0; }} 89% {{ opacity: .05; }} 91% {{ opacity: .035; }} }}
+  .farol {{ animation: farol 18s linear infinite; }}
+  @keyframes farol {{ 0% {{ transform: translateX(0); opacity: 0; }} 5% {{ opacity: .9; }} 95% {{ opacity: .9; }} 100% {{ transform: translateX({L - 48}px); opacity: 0; }} }}
+  .janela {{ animation: vivo 5s ease-in-out infinite; }}{CSS_VIVO}"""
+    defs = f"""<defs>
+  <filter id="grao" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <clipPath id="corteT"><rect width="{L}" height="{A}" rx="16"/></clipPath>
+</defs>"""
+    titulo = "Trilha, " + TRILHA_TITULO + ": " + "; ".join(f"{q}, {n}: {d}" for q, n, d in TRILHA)
     grava("trilha.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
 
 
