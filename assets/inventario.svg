@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="492" viewBox="0 0 1200 492" role="img" aria-label="Inventário. linguagens: Python, TypeScript, JavaScript, SQL; IA: Claude, Claude Code, LangGraph, LangChain, Agentes; back-end: FastAPI, Flask, SQLAlchemy, PostgreSQL, SQLite, Supabase; front-end: Next.js, React, Tailwind; infra: Linux, nginx, systemd, GH Actions, AWS; processos: Lean Six Sigma, BPMN, AS-IS/TO-BE, Kaizen">
+<title>Inventário. linguagens: Python, TypeScript, JavaScript, SQL; IA: Claude, Claude Code, LangGraph, LangChain, Agentes; back-end: FastAPI, Flask, SQLAlchemy, PostgreSQL, SQLite, Supabase; front-end: Next.js, React, Tailwind; infra: Linux, nginx, systemd, GH Actions, AWS; processos: Lean Six Sigma, BPMN, AS-IS/TO-BE, Kaizen</title>
+<style>
+  .s0 rect:first-child { animation: luz 9s ease-in-out 0.00s infinite; }
+  .s1 rect:first-child { animation: luz 9s ease-in-out 0.33s infinite; }
+  .s2 rect:first-child { animation: luz 9s ease-in-out 0.66s infinite; }
+  .s3 rect:first-child { animation: luz 9s ease-in-out 0.99s infinite; }
+  .s4 rect:first-child { animation: luz 9s ease-in-out 1.32s infinite; }
+  .s5 rect:first-child { animation: luz 9s ease-in-out 1.65s infinite; }
+  .s6 rect:first-child { animation: luz 9s ease-in-out 1.98s infinite; }
+  .s7 rect:first-child { animation: luz 9s ease-in-out 2.31s infinite; }
+  .s8 rect:first-child { animation: luz 9s ease-in-out 2.64s infinite; }
+  .s9 rect:first-child { animation: luz 9s ease-in-out 2.97s infinite; }
+  .s10 rect:first-child { animation: luz 9s ease-in-out 3.30s infinite; }
+  .s11 rect:first-child { animation: luz 9s ease-in-out 3.63s infinite; }
+  .s12 rect:first-child { animation: luz 9s ease-in-out 3.96s infinite; }
+  .s13 rect:first-child { animation: luz 9s ease-in-out 4.29s infinite; }
+  .s14 rect:first-child { animation: luz 9s ease-in-out 4.62s infinite; }
+  .s15 rect:first-child { animation: luz 9s ease-in-out 4.95s infinite; }
+  .s16 rect:first-child { animation: luz 9s ease-in-out 5.28s infinite; }
+  .s17 rect:first-child { animation: luz 9s ease-in-out 5.61s infinite; }
+  .s18 rect:first-child { animation: luz 9s ease-in-out 5.94s infinite; }
+  .s19 rect:first-child { animation: luz 9s ease-in-out 6.27s infinite; }
+  .s20 rect:first-child { animation: luz 9s ease-in-out 6.60s infinite; }
+  .s21 rect:first-child { animation: luz 9s ease-in-out 6.93s infinite; }
+  .s22 rect:first-child { animation: luz 9s ease-in-out 7.26s infinite; }
+  .s23 rect:first-child { animation: luz 9s ease-in-out 7.59s infinite; }
+  .s24 rect:first-child { animation: luz 9s ease-in-out 7.92s infinite; }
+  .s25 rect:first-child { animation: luz 9s ease-in-out 8.25s infinite; }
+  .s26 rect:first-child { animation: luz 9s ease-in-out 8.58s infinite; }
+  @keyframes luz { 0%, 12%, 100% { stroke: #24304d; } 6% { stroke: #9be7ff; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#111a2e"/>
+  </linearGradient>
+  <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect width="1200" height="492" rx="18" fill="url(#f)"/>
+<rect x="0.5" y="0.5" width="1199" height="491" rx="18" fill="none" stroke="#24304d"/>
+<text x="44" y="52" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" letter-spacing="2" fill="#8a96ad">ITENS EQUIPADOS · 27</text>
+<text x="44" y="110" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">linguagens</text>
+<g class="s0"><rect x="200" y="76" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="77" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="109.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Python</text></g>
+<g class="s1"><rect x="360" y="76" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="77" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="109.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">TypeScript</text></g>
+<g class="s2"><rect x="520" y="76" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="77" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="109.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">JavaScript</text></g>
+<g class="s3"><rect x="680" y="76" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="681" y="77" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="754.0" y="109.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">SQL</text></g>
+<text x="44" y="176" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">IA</text>
+<g class="s4"><rect x="200" y="142" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="143" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="175.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Claude</text></g>
+<g class="s5"><rect x="360" y="142" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="143" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="175.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Claude Code</text></g>
+<g class="s6"><rect x="520" y="142" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="143" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="175.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">LangGraph</text></g>
+<g class="s7"><rect x="680" y="142" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="681" y="143" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="754.0" y="175.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">LangChain</text></g>
+<g class="s8"><rect x="840" y="142" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="841" y="143" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="914.0" y="175.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Agentes</text></g>
+<text x="44" y="242" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">back-end</text>
+<g class="s9"><rect x="200" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">FastAPI</text></g>
+<g class="s10"><rect x="360" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Flask</text></g>
+<g class="s11"><rect x="520" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">SQLAlchemy</text></g>
+<g class="s12"><rect x="680" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="681" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="754.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">PostgreSQL</text></g>
+<g class="s13"><rect x="840" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="841" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="914.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">SQLite</text></g>
+<g class="s14"><rect x="1000" y="208" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="1001" y="209" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="1074.0" y="241.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Supabase</text></g>
+<text x="44" y="308" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">front-end</text>
+<g class="s15"><rect x="200" y="274" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="275" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="307.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Next.js</text></g>
+<g class="s16"><rect x="360" y="274" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="275" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="307.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">React</text></g>
+<g class="s17"><rect x="520" y="274" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="275" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="307.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Tailwind</text></g>
+<text x="44" y="374" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">infra</text>
+<g class="s18"><rect x="200" y="340" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="341" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="373.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Linux</text></g>
+<g class="s19"><rect x="360" y="340" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="341" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="373.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">nginx</text></g>
+<g class="s20"><rect x="520" y="340" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="341" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="373.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">systemd</text></g>
+<g class="s21"><rect x="680" y="340" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="681" y="341" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="754.0" y="373.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">GH Actions</text></g>
+<g class="s22"><rect x="840" y="340" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="841" y="341" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="914.0" y="373.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">AWS</text></g>
+<text x="44" y="440" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9be7ff">processos</text>
+<g class="s23"><rect x="200" y="406" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="201" y="407" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="274.0" y="439.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" fill="#e9edf5">Lean Six Sigma</text></g>
+<g class="s24"><rect x="360" y="406" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="361" y="407" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="434.0" y="439.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">BPMN</text></g>
+<g class="s25"><rect x="520" y="406" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="521" y="407" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="594.0" y="439.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">AS-IS/TO-BE</text></g>
+<g class="s26"><rect x="680" y="406" width="148" height="54" rx="10" fill="#16213a" stroke="#24304d"/><rect x="681" y="407" width="146" height="10" rx="9" fill="#ffffff" fill-opacity=".03"/><text x="754.0" y="439.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="16" fill="#e9edf5">Kaizen</text></g>
+</svg>

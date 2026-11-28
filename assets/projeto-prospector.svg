@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-label="prospector-agente: Agente que garimpa frete e agregamento de caminhão em posts públicos, joga fora o lixo e me manda só o que vale no Telegram. Cada ✓ ou ✗ meu ensina ele a buscar melhor.">
+<title>prospector-agente: Agente que garimpa frete e agregamento de caminhão em posts públicos, joga fora o lixo e me manda só o que vale no Telegram. Cada ✓ ou ✗ meu ensina ele a buscar melhor.</title>
+<style>
+  .varre { transform-origin: 200px 165px; animation: varre 5s linear infinite; }
+  @keyframes varre { to { transform: rotate(360deg); } }
+  .achado { animation: achado 2s ease-in-out infinite; }
+  @keyframes achado { 50% { opacity: .35; } }
+  .vivo { animation: vivo 1.8s ease-in-out infinite; }
+  @keyframes vivo { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="fprospector" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#111a2e"/>
+  </linearGradient>
+  <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect width="1200" height="330" rx="18" fill="url(#fprospector)"/>
+<rect x="0.5" y="0.5" width="1199" height="329" rx="18" fill="none" stroke="#24304d"/>
+<rect x="24" y="24" width="352" height="282" rx="14" fill="#0a0e1a" stroke="#24304d"/>
+<circle cx="200" cy="165" r="110" fill="none" stroke="#9be7ff" stroke-opacity="0.10"/><circle cx="200" cy="165" r="80" fill="none" stroke="#9be7ff" stroke-opacity="0.14"/><circle cx="200" cy="165" r="50" fill="none" stroke="#9be7ff" stroke-opacity="0.18"/><circle cx="200" cy="165" r="20" fill="none" stroke="#9be7ff" stroke-opacity="0.22"/><path d="M82,165 H318 M200,47 V283" stroke="#9be7ff" stroke-opacity=".08"/><g class="varre"><path d="M200,165 L310,165 A110,110 0 0,0 286.7,97.3 Z" fill="#9be7ff" fill-opacity=".14"/>
+<line x1="200" y1="165" x2="310" y2="165" stroke="#9be7ff" stroke-opacity=".7" stroke-width="2"/></g><circle cx="294" cy="138" r="3" fill="#8a96ad" opacity=".5"/><circle cx="232" cy="177" r="3" fill="#8a96ad" opacity=".5"/><circle cx="242" cy="94" r="3" fill="#8a96ad" opacity=".5"/><circle cx="175" cy="121" r="3" fill="#8a96ad" opacity=".5"/><circle cx="143" cy="120" r="3" fill="#8a96ad" opacity=".5"/><circle cx="165" cy="146" r="3" fill="#8a96ad" opacity=".5"/><circle cx="148" cy="189" r="3" fill="#8a96ad" opacity=".5"/><circle cx="183" cy="65" r="3" fill="#8a96ad" opacity=".5"/><circle cx="265" cy="144" r="3" fill="#8a96ad" opacity=".5"/><circle cx="258" cy="119" r="5" fill="#f4c76b" filter="url(#brilho)" class="achado"/>
+<rect x="420" y="42" width="115" height="28" rx="14" fill="#9be7ff" fill-opacity=".12" stroke="#9be7ff" stroke-opacity=".6"/>
+<circle cx="437" cy="56" r="4" fill="#9be7ff" class="vivo"/>
+<text x="449" y="61" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="2" fill="#9be7ff">PÚBLICO</text>
+<text x="420" y="114" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="44" font-weight="700" fill="#e9edf5">prospector-agente</text>
+<text x="420" y="156" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#8a96ad">Agente que garimpa frete e agregamento de caminhão em posts</text><text x="420" y="188" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#8a96ad">públicos, joga fora o lixo e me manda só o que vale no</text><text x="420" y="220" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#8a96ad">Telegram. Cada ✓ ou ✗ meu ensina ele a buscar melhor.</text>
+<rect x="420" y="268" width="83" height="32" rx="16" fill="#16213a" stroke="#24304d"/><text x="461" y="289" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" fill="#e9edf5">Python</text><rect x="513" y="268" width="110" height="32" rx="16" fill="#16213a" stroke="#24304d"/><text x="568" y="289" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" fill="#e9edf5">LangGraph</text><rect x="633" y="268" width="120" height="32" rx="16" fill="#16213a" stroke="#24304d"/><text x="693" y="289" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" fill="#e9edf5">Claude API</text><rect x="763" y="268" width="120" height="32" rx="16" fill="#16213a" stroke="#24304d"/><text x="822" y="289" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" fill="#e9edf5">PostgreSQL</text><rect x="892" y="268" width="156" height="32" rx="16" fill="#16213a" stroke="#24304d"/><text x="970" y="289" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" fill="#e9edf5">GitHub Actions</text>
+</svg>

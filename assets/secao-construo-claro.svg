@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="64" viewBox="0 0 1200 64" role="img" aria-label="COMO EU CONSTRUO">
+<title>COMO EU CONSTRUO</title>
+<style>
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#0e7490" stop-opacity=".55"/><stop offset="1" stop-color="#0e7490" stop-opacity="0"/></linearGradient></defs>
+<rect x="22" y="25.0" width="14" height="14" transform="rotate(45 29 32.0)" fill="none" stroke="#0e7490" stroke-width="2"/>
+<text x="62" y="39.0" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="20" letter-spacing="3" fill="#1f2937"><tspan fill="#0e7490">01</tspan>  COMO EU CONSTRUO</text>
+<rect x="330" y="32.0" width="860" height="1.5" fill="url(#l)"/>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="150" viewBox="0 0 1200 150" role="img" aria-label="Progresso salvo. Obrigado por explorar até aqui.">
+<title>Progresso salvo. Obrigado por explorar até aqui.</title>
+<style>
+  .pulso { transform-origin: 600.0px 75.0px; animation: pulso 2.6s ease-out infinite; }
+  @keyframes pulso { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2); opacity: 0; } }
+  .p0 { opacity: 0; animation: sobe0 9.4s ease-in-out 1.7s infinite; }
+  @keyframes sobe0 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(9px,-53px); } }
+  .p1 { opacity: 0; animation: sobe1 6.0s ease-in-out 3.0s infinite; }
+  @keyframes sobe1 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-13px,-45px); } }
+  .p2 { opacity: 0; animation: sobe2 6.3s ease-in-out 8.0s infinite; }
+  @keyframes sobe2 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(11px,-51px); } }
+  .p3 { opacity: 0; animation: sobe3 9.5s ease-in-out 0.9s infinite; }
+  @keyframes sobe3 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-4px,-58px); } }
+  .p4 { opacity: 0; animation: sobe4 12.5s ease-in-out 3.6s infinite; }
+  @keyframes sobe4 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-5px,-44px); } }
+  .p5 { opacity: 0; animation: sobe5 12.1s ease-in-out 1.9s infinite; }
+  @keyframes sobe5 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-9px,-52px); } }
+  .p6 { opacity: 0; animation: sobe6 11.3s ease-in-out 4.6s infinite; }
+  @keyframes sobe6 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-11px,-51px); } }
+  .p7 { opacity: 0; animation: sobe7 12.5s ease-in-out 7.1s infinite; }
+  @keyframes sobe7 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-4px,-39px); } }
+  .p8 { opacity: 0; animation: sobe8 8.7s ease-in-out 0.2s infinite; }
+  @keyframes sobe8 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(7px,-28px); } }
+  .p9 { opacity: 0; animation: sobe9 9.9s ease-in-out 6.0s infinite; }
+  @keyframes sobe9 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(3px,-33px); } }
+  .p10 { opacity: 0; animation: sobe10 7.2s ease-in-out 2.8s infinite; }
+  @keyframes sobe10 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-5px,-57px); } }
+  .p11 { opacity: 0; animation: sobe11 6.5s ease-in-out 6.5s infinite; }
+  @keyframes sobe11 { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-4px,-52px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#111a2e"/>
+  </linearGradient>
+  <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect width="1200" height="150" rx="18" fill="url(#f)"/>
+<rect x="0.5" y="0.5" width="1199" height="149" rx="18" fill="none" stroke="#24304d"/>
+<circle class="p0" cx="211" cy="96" r="2.2" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p1" cx="614" cy="76" r="1.6" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p2" cx="941" cy="46" r="1.6" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p3" cx="734" cy="24" r="1.7" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p4" cx="200" cy="110" r="1.4" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p5" cx="582" cy="41" r="1.3" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p6" cx="1144" cy="118" r="2.4" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p7" cx="573" cy="111" r="1.5" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p8" cx="544" cy="62" r="2.8" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p9" cx="1172" cy="75" r="2.0" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p10" cx="666" cy="88" r="1.5" fill="#9be7ff" filter="url(#brilho)"/>
+<circle class="p11" cx="713" cy="54" r="1.4" fill="#9be7ff" filter="url(#brilho)"/>
+<path d="M80,75.0 H560.0" stroke="#8a96ad" stroke-opacity=".4" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+<path d="M640.0,75.0 H1120" stroke="#8a96ad" stroke-opacity=".4" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+<circle cx="600.0" cy="75.0" r="22" fill="none" stroke="#f4c76b" stroke-opacity=".5" class="pulso"/>
+<rect x="591.0" y="66.0" width="18" height="18" transform="rotate(45 600.0 75.0)" fill="#f4c76b" filter="url(#brilho)"/>
+<text x="600.0" y="127.0" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" letter-spacing="2" fill="#8a96ad">progresso salvo · obrigado por explorar até aqui</text>
+</svg>

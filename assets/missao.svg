@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="354" viewBox="0 0 1200 354" role="img" aria-label="Missão atual: Deixar o prospector-agente rodar uma semana inteira sozinho; Arquitetura limpa e agentes que aprendem com feedback humano; Abrir o meu trabalho pro mundo (este perfil é o começo)">
+<title>Missão atual: Deixar o prospector-agente rodar uma semana inteira sozinho; Arquitetura limpa e agentes que aprendem com feedback humano; Abrir o meu trabalho pro mundo (este perfil é o começo)</title>
+<style>
+  .m0 { transform-origin: 88px 124px; animation: enche 1.6s cubic-bezier(.2,.8,.2,1) 0.30s both; }
+  .m1 { transform-origin: 88px 212px; animation: enche 1.6s cubic-bezier(.2,.8,.2,1) 0.55s both; }
+  .m2 { transform-origin: 88px 300px; animation: enche 1.6s cubic-bezier(.2,.8,.2,1) 0.80s both; }
+  @keyframes enche { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#111a2e"/>
+  </linearGradient>
+  <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect width="1200" height="354" rx="18" fill="url(#f)"/>
+<rect x="0.5" y="0.5" width="1199" height="353" rx="18" fill="none" stroke="#24304d"/>
+<text x="44" y="52" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15" letter-spacing="2" fill="#8a96ad">DIÁRIO DE MISSÕES</text>
+<rect x="45" y="84" width="16" height="16" transform="rotate(45 53 92)" fill="none" stroke="#f4c76b" stroke-width="2"/><text x="88" y="100" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#e9edf5">Deixar o prospector-agente rodar uma semana inteira sozinho</text><rect x="88" y="120" width="1008" height="8" rx="4" fill="#16213a" stroke="#24304d"/><rect class="m0" x="88" y="120" width="806" height="8" rx="4" fill="#f4c76b" filter="url(#brilho)"/>
+<rect x="45" y="172" width="16" height="16" transform="rotate(45 53 180)" fill="none" stroke="#9be7ff" stroke-width="2"/><text x="88" y="188" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#e9edf5">Arquitetura limpa e agentes que aprendem com feedback humano</text><rect x="88" y="208" width="1008" height="8" rx="4" fill="#16213a" stroke="#24304d"/><rect class="m1" x="88" y="208" width="554" height="8" rx="4" fill="#9be7ff" filter="url(#brilho)"/>
+<rect x="45" y="260" width="16" height="16" transform="rotate(45 53 268)" fill="none" stroke="#9be7ff" stroke-width="2"/><text x="88" y="276" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#e9edf5">Abrir o meu trabalho pro mundo (este perfil é o começo)</text><rect x="88" y="296" width="1008" height="8" rx="4" fill="#16213a" stroke="#24304d"/><rect class="m2" x="88" y="296" width="302" height="8" rx="4" fill="#9be7ff" filter="url(#brilho)"/>
+</svg>
