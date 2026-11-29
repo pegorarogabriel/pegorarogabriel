@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/pegorarogabriel/prospector-agente"><img src="assets/projeto-prospector.svg" width="32%" alt="prospector-agente: caça frete em posts públicos e me entrega no Telegram"></a>
-  <img src="assets/projeto-fretio.svg" width="32%" alt="Fretio: gestão de frota que mostra quanto sobra no fim do mês">
+  <a href="https://github.com/pegorarogabriel/fretio-vitrine"><img src="assets/projeto-fretio.svg" width="32%" alt="Fretio: gestão de frota que mostra quanto sobra no fim do mês"></a>
   <img src="assets/projeto-caderno.svg" width="32%" alt="Caderno do cliente: vira a conversa com o cliente num mood board editável">
 </p>
 
