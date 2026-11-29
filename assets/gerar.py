@@ -68,21 +68,54 @@ SOBRE = [
     "Hoje desenho soluções e lidero um time técnico em operações.",
     "Fora do expediente, construo as minhas próprias ferramentas.",
 ]
-SOBRE_PE = "São Paulo, 25  ·  fora do terminal, perdido em jogo sem mapa"
+SOBRE_PE = "São Paulo, 25"
 
 # a trilha da carreira: (quando, o quê, uma linha)
 TRILHA_TITULO = "de 2017 pra cá"
 TRILHA = [
     ("2017", "técnico em informática", "primeiro código. não larguei mais."),
-    ("2021", "processos", "descobri que todo fluxo tem um atalho escondido."),
+    ("2021", "processos", "virei o chato do \"por que isso é feito à mão?\""),
     ("2023", "primeiro robô", "três pessoas no ctrl+c / ctrl+v viraram 30 min."),
     ("2025", "engenheiro de processos", "eu desenho a máquina, o time monta."),
-    ("agora", "projetos próprios", "os três aí de cima."),
 ]
 TRILHA_RODAPE = "CENTRO · SP"
 
+FORA_TEXTO = ("Videogame, principalmente os que te largam num mundo sem mapa e deixam você se perder "
+              "até entender como ele funciona. Você morre, volta, acha um atalho que estava ali o tempo todo.")
+
+# desenho de cada projeto: peças de cima pra baixo; "lado" é uma peça ao lado de outra; "volta" é um laço
+ARQUITETURAS = {
+    "prospector": dict(
+        titulo="PROSPECTOR / POR DENTRO",
+        pecas=[("GitHub Actions", "roda sozinho, todo dia"),
+               ("busca", "Apify · placar por termo"),
+               ("triagem", "regras fixas + LLM juiz"),
+               ("Telegram", "eu respondo certo ou errado"),
+               ("agente semanal", "LangGraph ajusta busca e regras")],
+        volta=(4, 1), volta_rotulo="aprende",
+    ),
+    "fretio": dict(
+        titulo="FRETIO / POR DENTRO",
+        pecas=[("navegador", "rotas, diesel, manutenção"),
+               ("servidor próprio", "nginx"),
+               ("app", "Flask"),
+               ("relatórios", "quanto sobra no mês")],
+        lado=(2, "banco", "a frota toda"),
+    ),
+    "caderno": dict(
+        titulo="CADERNO / POR DENTRO",
+        pecas=[("reunião", "conversa, prints, fotos"),
+               ("app", "Next.js"),
+               ("Claude", "lê e sugere as peças"),
+               ("mood board", "editável peça por peça"),
+               ("PDF", "pra apresentar")],
+        lado=(1, "Supabase", "guarda tudo"),
+    ),
+}
+
 SECOES = {
     "projetos": "projetos",
+    "dentro": "por dentro",
     "sobre": "sobre",
 }
 
@@ -254,21 +287,6 @@ def cabecalho() -> None:
     grava("cabecalho.svg", svg(L, A, corpo, NOME, css))
 
 
-def avatar() -> None:
-    """Moldura com monograma. Fica no lugar da foto até ela chegar."""
-    L = 300
-    c = L / 2
-    corpo = f"""{fundo(L, L)}
-<circle cx="{c}" cy="{c}" r="108" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".35" stroke-dasharray="2 8" class="gira"/>
-<circle cx="{c}" cy="{c}" r="88" fill="{CAIXA}" stroke="{BORDA}"/>
-<text x="{c}" y="{c + 22}" text-anchor="middle" font-family="{SG}" font-size="64" font-weight="700" fill="{TINTA}" letter-spacing="1">GP</text>
-<circle cx="{c}" cy="{c + 50}" r="4" fill="{TERMINAL}" class="vivo"/>"""
-    css = f"""
-  .gira {{ transform-origin: {c}px {c}px; animation: gira 60s linear infinite; }}
-  @keyframes gira {{ to {{ transform: rotate(360deg); }} }}{CSS_VIVO}"""
-    grava("avatar.svg", svg(L, L, corpo, "Gabriel Pegoraro", css))
-
-
 def secao(chave: str) -> None:
     """Título de seção em duas versões (fundo claro e escuro do GitHub)."""
     rotulo = SECOES[chave]
@@ -388,7 +406,7 @@ def sobre() -> None:
 
 def trilha() -> None:
     """A carreira numa lista seca: grão, grade fina, um clarão lento e o centro em linha fina no pé."""
-    L, A = 1200, 500
+    L, A = 1200, 480
     y0, passo = 138, 50
     el = [
         f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
@@ -452,6 +470,87 @@ def trilha() -> None:
     grava("trilha.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
 
 
+def fora() -> None:
+    """Fora do terminal: uma faixa curta, com grão."""
+    L, A = 1200, 190
+    linhas = quebra(FORA_TEXTO, 92)
+    assert len(linhas) <= 3, "texto do fora do terminal passou de 3 linhas"
+    txt = "".join(
+        f'<text x="48" y="{106 + i * 32}" font-family="{SG}" font-size="22" fill="{LILAS}">{escape(l)}</text>'
+        for i, l in enumerate(linhas)
+    )
+    corpo = f"""<defs>
+  <filter id="grao" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <clipPath id="corteF"><rect width="{L}" height="{A}" rx="16"/></clipPath>
+  <linearGradient id="ff" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="{ROXO}" stop-opacity=".22"/><stop offset=".55" stop-color="{NOITE}"/>
+  </linearGradient>
+</defs>
+<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}"/>
+<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="url(#ff)" stroke="{BORDA}"/>
+<g clip-path="url(#corteF)"><rect width="{L}" height="{A}" filter="url(#grao)" opacity=".08"/></g>
+<text x="48" y="62" font-family="{SG}" font-size="30" font-weight="700" letter-spacing="-.5" fill="{TINTA}">fora do terminal</text>
+{txt}"""
+    grava("fora.svg", svg(L, A, corpo, "Fora do terminal: " + FORA_TEXTO))
+
+
+def arquitetura(chave: str) -> None:
+    """Desenho simples de cada projeto: as peças e como se ligam, de cima pra baixo."""
+    d = ARQUITETURAS[chave]
+    L, A = 400, 560
+    h, passo, y0 = 68, 96, 70
+    tem_lado = "lado" in d
+    x_col, w_col = 24, (230 if tem_lado else 290)
+    cx = x_col + w_col / 2
+    el = [f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
+          f'<text x="24" y="44" font-family="{MONO}" font-size="14" letter-spacing="2" fill="{ROXO_LUZ}">{escape(d["titulo"])}</text>']
+
+    def caixa(x, y, w, nome, sub, destaque=False):
+        borda = ROXO_LUZ if destaque else BORDA
+        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{CAIXA}" stroke="{borda}"/>'
+                f'<text x="{x + 16}" y="{y + 29}" font-family="{SG}" font-size="22" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
+                f'<text x="{x + 16}" y="{y + 53}" font-family="{SG}" font-size="16" fill="{LILAS}">{escape(sub)}</text>')
+
+    ys = [y0 + i * passo for i in range(len(d["pecas"]))]
+    # ligações: tracejado que corre devagar, de cima pra baixo
+    for a, b in zip(ys, ys[1:]):
+        el.append(f'<line class="fluxo" x1="{cx}" y1="{a + h}" x2="{cx}" y2="{b}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
+        el.append(f'<path d="M{cx - 5},{b - 7} L{cx},{b - 1} L{cx + 5},{b - 7}" fill="none" stroke="{ROXO_LUZ}" stroke-width="1.5"/>')
+    if "volta" in d:  # laço de aprendizado: do último de volta pra uma peça de cima
+        de, para = d["volta"]
+        xl = x_col + w_col
+        y_de, y_para = ys[de] + h / 2, ys[para] + h / 2
+        el.append(f'<path class="fluxo" d="M{xl},{y_de} H{xl + 36} V{y_para} H{xl + 8}" fill="none" stroke="{TERMINAL}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
+        el.append(f'<path d="M{xl + 14},{y_para - 5} L{xl + 8},{y_para} L{xl + 14},{y_para + 5}" fill="none" stroke="{TERMINAL}" stroke-width="1.5"/>')
+        el.append(f'<text x="{xl + 44}" y="{(y_de + y_para) / 2}" font-family="{MONO}" font-size="12" fill="{TERMINAL}" opacity=".85" transform="rotate(90 {xl + 44} {(y_de + y_para) / 2})" text-anchor="middle">{escape(d["volta_rotulo"])}</text>')
+    if tem_lado:
+        i, nome, sub = d["lado"]
+        xs, ws = x_col + w_col + 26, L - (x_col + w_col + 26) - 20
+        y = ys[i]
+        el.append(f'<line class="fluxo" x1="{x_col + w_col}" y1="{y + h / 2}" x2="{xs}" y2="{y + h / 2}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
+        el.append(f'<rect x="{xs}" y="{y}" width="{ws}" height="{h}" rx="10" fill="{CAIXA}" stroke="{BORDA}"/>'
+                  f'<text x="{xs + ws / 2}" y="{y + 29}" text-anchor="middle" font-family="{SG}" font-size="18" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
+                  f'<text x="{xs + ws / 2}" y="{y + 52}" text-anchor="middle" font-family="{SG}" font-size="14" fill="{LILAS}">{escape(sub)}</text>')
+    for k, (nome, sub) in enumerate(d["pecas"]):
+        el.append(caixa(x_col, ys[k], w_col, nome, sub, destaque=(k == len(ys) - 1)))
+    # um pontinho que desce pelo caminho todo
+    el.append(f'<circle class="pulso" cx="{cx}" cy="{ys[0] + h}" r="3.5" fill="{TERMINAL}" filter="url(#brilho)"/>')
+    queda = ys[-1] - ys[0] - h
+    css = f"""
+  .fluxo {{ animation: fluxo 2.6s linear infinite; }}
+  @keyframes fluxo {{ to {{ stroke-dashoffset: -18; }} }}
+  .pulso {{ animation: desce 9s ease-in-out infinite; }}
+  @keyframes desce {{ 0% {{ transform: translateY(0); opacity: 0; }} 8% {{ opacity: 1; }} 90% {{ opacity: 1; }} 100% {{ transform: translateY({queda + h}px); opacity: 0; }} }}"""
+    defs = f"""<defs><filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter></defs>"""
+    titulo = d["titulo"] + ": " + " → ".join(n for n, _ in d["pecas"])
+    grava(f"arquitetura-{chave}.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
+
+
 def botoes() -> None:
     for chave, rotulo in (("email", "e-mail"), ("linkedin", "linkedin"), ("github", "repositórios")):
         L, A = 220, 56
@@ -471,13 +570,15 @@ def rodape() -> None:
 
 if __name__ == "__main__":
     cabecalho()
-    avatar()
     for chave in SECOES:
         secao(chave)
     cartao("prospector", ilustra_radar)
     cartao("fretio", ilustra_barras)
     cartao("caderno", ilustra_leque)
+    for chave in ARQUITETURAS:
+        arquitetura(chave)
     sobre()
     trilha()
+    fora()
     botoes()
     rodape()
