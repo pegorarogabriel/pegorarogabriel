@@ -595,7 +595,7 @@ def trilha() -> None:
     for x, w, h in predios:
         el.append(f'<rect x="{x}" y="{deck - h}" width="{w}" height="{h}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>')
     # torre
-    tx, tw, th = 590, 36, 108
+    tx, tw, th = 590, 36, 74
     el.append(f'<rect x="{tx}" y="{deck - th}" width="{tw}" height="{th}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".3"/>')
     el.append(f'<polygon points="{tx - 4},{deck - th} {tx + tw / 2},{deck - th - 26} {tx + tw + 4},{deck - th}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".3"/>')
     rcx, rcy = tx + tw / 2, deck - th + 22
