@@ -1,12 +1,13 @@
-"""Gera as imagens SVG do README do perfil.
+"""Gera as imagens SVG do README do perfil (protótipo "crepúsculo").
 
 Uso (na raiz do repositório):
     python assets/gerar.py
 
 Para mudar um texto, edite os dados no começo deste arquivo e rode de novo.
 Tudo é SVG puro. O GitHub mostra as animações em CSS, mas não deixa a imagem
-buscar fonte de fora, então a Space Grotesk vai embutida (assets/fontes/,
-licença OFL). O monoespaçado usa a fonte do sistema de quem está vendo.
+buscar fonte de fora, então as fontes vão embutidas (assets/fontes/, licença OFL):
+Pixelify Sans para títulos e texto, Silkscreen para os rótulos de painel.
+Precisa do fontTools (pip install fonttools brotli) para medir os textos.
 """
 
 from __future__ import annotations
@@ -17,23 +18,30 @@ import random
 from html import escape
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
+
 PASTA = Path(__file__).parent
 
 # ---------------------------------------------------------------- paleta
-NOITE = "#0d0b12"  # fundo, quase preto arroxeado
-NOITE_2 = "#151120"  # fim do gradiente do fundo
-CAIXA = "#17131f"  # quadradinhos por cima do fundo
-BORDA = "#2b2539"  # borda fina dos quadradinhos
-TINTA = "#ece8f4"  # texto principal
-LILAS = "#a59dba"  # texto secundário, cinza-lilás
-ROXO = "#6b3fd1"  # roxo emo: formas e linhas
-ROXO_LUZ = "#9d80ff"  # o mesmo roxo, claro o bastante pra ler no escuro
-KOKIRI = "#2a7a5a"  # verde floresta
-KOKIRI_LUZ = "#4fb38a"
-TERMINAL = "#39ff88"  # verde terminal: só em pontinhos que precisam acender
+BREU = "#07080f"  # preto azulado, o alto do céu
+NOITE = "#0b0c17"  # fundo dos painéis
+CAIXA = "#15122a"  # caixas por cima do fundo
+BORDA = "#2f2544"  # borda fina
+TINTA = "#ece3cf"  # texto principal, cor de osso
+CINZA = "#a99cb6"  # texto secundário, cinza lilás
+ROXO = "#3d1f5a"  # crepúsculo
+ROXO_LUZ = "#9c84cc"
+VINHO = "#6b1e38"
+VINHO_LUZ = "#b84b66"
+DOENTE = "#a3b744"  # verde doente: o que está vivo
+DOENTE_ESC = "#4e5a20"
+OCASO = "#eb8a3d"  # laranja de entardecer
+OCASO_ESC = "#a8471f"
+LUA = "#dccba2"
+LUA_SOMBRA = "#6f5e48"
 
-SG = "'SG', 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif"
-MONO = "ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace"
+PX = "'PX', 'Courier New', monospace"
+HUD = "'HUD', 'Courier New', monospace"
 
 SEM_MOVIMENTO = """
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }"""
@@ -45,12 +53,12 @@ PROMPT = "~/pegoraro"
 
 PROJETOS = {
     "prospector": dict(
-        status="PÚBLICO", cor=TERMINAL, titulo="prospector-agente",
+        status="PÚBLICO", cor=DOENTE, titulo="prospector-agente",
         texto="Caça frete em posts públicos e me entrega no Telegram.",
         tags=["Python", "LangGraph", "Claude"],
     ),
     "fretio": dict(
-        status="EM PRODUÇÃO", cor=KOKIRI_LUZ, titulo="Fretio",
+        status="EM PRODUÇÃO", cor=OCASO, titulo="Fretio",
         texto="Gestão de frota que mostra quanto sobra no fim do mês.",
         tags=["Flask", "JS", "nginx"],
     ),
@@ -119,113 +127,204 @@ SECOES = {
     "sobre": "sobre",
 }
 
-
-# ---------------------------------------------------------------- pixel art
-# Cada letra é uma cor; ponto é vazio. O gorro fica escondido num canto do cabeçalho.
-GORRO = [
-    "KK..........",
-    ".KK.........",
-    "..KKK.......",
-    "..KKKK......",
-    "...KKKKK....",
-    "...KKKKKKK..",
-    "..KKKKKKKKK.",
-    ".DDDDDDDDDDD",
-]
-CORES_PX = {"K": KOKIRI, "D": "#1f5c44"}
+# o relógio do cabeçalho
+CONTAGEM = "72:00:00"
+RODAPE = "progresso salvo"
+RODAPE_2 = "de volta ao primeiro dia"
 
 
-def pixels(mapa: list[str], x: float, y: float, p: float, classe: str = "") -> str:
-    cls = f' class="{classe}"' if classe else ""
-    rects = [
-        f'<rect x="{x + c * p:.1f}" y="{y + r * p:.1f}" width="{p}" height="{p}" fill="{CORES_PX[ch]}"/>'
-        for r, linha in enumerate(mapa) for c, ch in enumerate(linha) if ch != "."
-    ]
-    return f'<g shape-rendering="crispEdges"{cls}>' + "".join(rects) + "</g>"
+# ---------------------------------------------------------------- fontes e medidas
+ARQ_FONTES = {("PX", 400): "pixelify-400", ("PX", 700): "pixelify-700", ("HUD", 400): "silkscreen-400"}
+_METRICAS: dict[str, tuple[dict, dict, int]] = {}
 
 
-# ---------------------------------------------------------------- utilidades
-def _fonte(peso: int) -> str:
-    dados = base64.b64encode((PASTA / "fontes" / f"space-grotesk-{peso}.woff2").read_bytes()).decode()
-    return (f"\n  @font-face {{ font-family: 'SG'; font-weight: {peso};"
+def _fonte(familia: str, peso: int) -> str:
+    arq = PASTA / "fontes" / f"{ARQ_FONTES[(familia, peso)]}.woff2"
+    dados = base64.b64encode(arq.read_bytes()).decode()
+    return (f"\n  @font-face {{ font-family: '{familia}'; font-weight: {peso};"
             f" src: url(data:font/woff2;base64,{dados}) format('woff2'); }}")
 
 
-FONTES = _fonte(400) + _fonte(700)
+def fontes_usadas(corpo: str) -> str:
+    """Embute só as fontes que aparecem no desenho."""
+    import re
+    usadas = set()
+    for m in re.finditer(r"<text[^>]*>", corpo):
+        tag = m.group(0)
+        if "'HUD'" in tag:
+            usadas.add(("HUD", 400))
+        elif "'PX'" in tag:
+            usadas.add(("PX", 700 if 'font-weight="700"' in tag else 400))
+    return "".join(_fonte(f, p) for f, p in ARQ_FONTES if (f, p) in usadas)
 
 
-def quebra(texto: str, limite: int) -> list[str]:
-    """Quebra o texto em linhas de até `limite` caracteres."""
+def largura(texto: str, familia: str = "PX", tam: float = 16, peso: int = 400, espaco: float = 0) -> float:
+    """Largura real do texto na fonte embutida, em px."""
+    nome = ARQ_FONTES[(familia, peso)]
+    if nome not in _METRICAS:
+        f = TTFont(PASTA / "fontes" / f"{nome}.woff2")
+        _METRICAS[nome] = (f.getBestCmap(), f["hmtx"].metrics, f["head"].unitsPerEm)
+    cmap, hmtx, upm = _METRICAS[nome]
+    total = sum(hmtx[cmap.get(ord(c), ".notdef")][0] for c in texto)
+    return total / upm * tam + espaco * len(texto)
+
+
+def quebra(texto: str, maximo: float, tam: float, peso: int = 400) -> list[str]:
+    """Quebra o texto em linhas que caibam em `maximo` px."""
     linhas, atual = [], ""
     for palavra in texto.split():
-        if len(atual) + len(palavra) + (1 if atual else 0) > limite:
+        teste = f"{atual} {palavra}" if atual else palavra
+        if atual and largura(teste, "PX", tam, peso) > maximo:
             linhas.append(atual)
             atual = palavra
         else:
-            atual = f"{atual} {palavra}" if atual else palavra
+            atual = teste
     if atual:
         linhas.append(atual)
     return linhas
 
 
-def largura_mono(texto: str, tamanho: float) -> float:
-    return len(texto) * tamanho * 0.61
-
-
-def svg(largura: int, altura: int, corpo: str, titulo: str, estilo: str = "", fontes: bool = True) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{largura}" height="{altura}" viewBox="0 0 {largura} {altura}" role="img" aria-label="{escape(titulo)}">
+# ---------------------------------------------------------------- utilidades
+def svg(L: int, A: int, corpo: str, titulo: str, estilo: str = "", fontes: bool = True) -> str:
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{L}" height="{A}" viewBox="0 0 {L} {A}" role="img" aria-label="{escape(titulo)}">
 <title>{escape(titulo)}</title>
-<style>{FONTES if fontes else ""}{estilo}{SEM_MOVIMENTO}
+<style>{fontes_usadas(corpo) if fontes else ""}{estilo}{SEM_MOVIMENTO}
 </style>
 {corpo}
 </svg>
 """
 
 
-def fundo(largura: int, altura: int, id_: str = "f", rx: int = 16) -> str:
-    return f"""<defs>
-  <linearGradient id="{id_}" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="{NOITE}"/><stop offset="1" stop-color="{NOITE_2}"/>
-  </linearGradient>
-  <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+def mistura(a: str, b: str, t: float) -> str:
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(ca, cb))
+
+
+def chanfro(x: float, y: float, w: float, h: float, c: float = 10) -> str:
+    """Pontos de um retângulo com os cantos cortados: o painel poligonal."""
+    return (f"{x + c},{y} {x + w - c},{y} {x + w},{y + c} {x + w},{y + h - c} "
+            f"{x + w - c},{y + h} {x + c},{y + h} {x},{y + h - c} {x},{y + c}")
+
+
+def defs_comuns() -> str:
+    """Pontilhado de 3px (o degradê de console antigo) e a textura em blocos."""
+    rnd = random.Random(64)
+    blocos = "".join(
+        f'<rect x="{c * 6}" y="{r * 6}" width="6" height="6" fill="#000" opacity="{rnd.uniform(0, .5):.2f}"/>'
+        for r in range(8) for c in range(8)
+    )
+    return f"""<pattern id="pontilhado" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect width="3" height="3" fill="#000"/><rect x="3" y="3" width="3" height="3" fill="#000"/>
+  </pattern>
+  <pattern id="blocos" width="48" height="48" patternUnits="userSpaceOnUse">{blocos}</pattern>
+  <filter id="brilho" x="-100%" y="-100%" width="300%" height="300%">
     <feGaussianBlur stdDeviation="2.5" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
+  </filter>"""
+
+
+def painel(L: float, A: float, id_: str, c: float = 14) -> str:
+    """Fundo padrão: painel chanfrado, contorno duplo, textura em blocos por cima."""
+    return f"""<defs>{defs_comuns()}
+  <linearGradient id="{id_}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{NOITE}"/><stop offset="1" stop-color="#110c1e"/>
+  </linearGradient>
+  <clipPath id="c{id_}"><polygon points="{chanfro(0, 0, L, A, c)}"/></clipPath>
 </defs>
-<rect width="{largura}" height="{altura}" rx="{rx}" fill="url(#{id_})"/>
-<rect x="0.5" y="0.5" width="{largura - 1}" height="{altura - 1}" rx="{rx}" fill="none" stroke="{BORDA}"/>"""
+<polygon points="{chanfro(.5, .5, L - 1, A - 1, c)}" fill="url(#{id_})" stroke="{BORDA}"/>
+<g clip-path="url(#c{id_})"><rect width="{L}" height="{A}" fill="url(#blocos)" opacity=".35"/></g>
+<polygon points="{chanfro(6, 6, L - 12, A - 12, c - 3)}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>"""
 
 
-def particulas(largura: float, altura: float, n: int, semente: int, x0: float = 0, y0: float = 0) -> tuple[str, str]:
-    """Pontinhos subindo devagar. Devolve (elementos, css)."""
-    rnd = random.Random(semente)
-    elementos, css = [], []
+def ceu_em_faixas(x: float, y: float, w: float, h: float, paradas: list[tuple[float, str]], n: int) -> str:
+    """Céu em faixas de cor chapada, como um degradê de pouca memória."""
+    faixas = []
     for i in range(n):
-        x, y = x0 + rnd.uniform(16, largura - 16), y0 + rnd.uniform(16, altura - 16)
-        cor = TERMINAL if i % 7 == 0 else ROXO_LUZ
-        dur, atraso = rnd.uniform(10, 18), rnd.uniform(0, 10)
-        elementos.append(f'<circle class="p{semente}_{i}" cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(1, 2):.1f}" fill="{cor}"/>')
-        css.append(
-            f"\n  .p{semente}_{i} {{ opacity: 0; animation: s{semente}_{i} {dur:.1f}s ease-in-out {atraso:.1f}s infinite; }}"
-            f"\n  @keyframes s{semente}_{i} {{ 0% {{ opacity: 0; transform: translate(0,0); }} 40% {{ opacity: .7; }}"
-            f" 100% {{ opacity: 0; transform: translate({rnd.uniform(-10, 10):.0f}px,-{rnd.uniform(20, 45):.0f}px); }} }}"
-        )
-    return "\n".join(elementos), "".join(css)
+        t = i / (n - 1)
+        for (t0, c0), (t1, c1) in zip(paradas, paradas[1:]):
+            if t0 <= t <= t1:
+                cor = mistura(c0, c1, (t - t0) / (t1 - t0) if t1 > t0 else 0)
+                break
+        faixas.append(f'<rect x="{x}" y="{y + i * h / n:.1f}" width="{w}" height="{h / n + 1:.1f}" fill="{cor}"/>')
+    return "".join(faixas)
 
 
-def chip(x: float, y: float, texto: str, cor: str, tam: int = 13) -> str:
-    """Etiqueta inclinada (paralelogramo), com o pontinho aceso."""
-    w = largura_mono(texto, tam) + len(texto) * 2 + 40
-    h = tam + 14
-    pontos = f"{x + 7},{y} {x + w + 7},{y} {x + w},{y + h} {x},{y + h}"
-    return (f'<polygon points="{pontos}" fill="{cor}" fill-opacity=".10" stroke="{cor}" stroke-opacity=".55"/>'
-            f'<circle cx="{x + 17}" cy="{y + h / 2}" r="3.5" fill="{cor}" class="vivo"/>'
-            f'<text x="{x + 29}" y="{y + h / 2 + tam * 0.36:.1f}" font-family="{MONO}" font-size="{tam}" letter-spacing="2" fill="{cor}">{escape(texto)}</text>')
+def lua(cx: float, cy: float, r: float, lados: int = 18, semente: int = 3, crateras: int = 6) -> str:
+    """Lua de poucos polígonos, sombreada faceta por faceta, luz vindo de baixo à esquerda."""
+    luz = (-0.6, 0.8)
+    el = []
+    for i in range(lados):
+        a0, a1 = 2 * math.pi * i / lados, 2 * math.pi * (i + 1) / lados
+        am = (a0 + a1) / 2
+        k = max(0, (math.cos(am) * luz[0] + math.sin(am) * luz[1]) * 0.5 + 0.5)
+        cor = mistura(LUA_SOMBRA, LUA, k ** 0.8)
+        el.append(f'<polygon points="{cx:.1f},{cy:.1f} {cx + r * math.cos(a0):.1f},{cy + r * math.sin(a0):.1f} '
+                  f'{cx + r * math.cos(a1):.1f},{cy + r * math.sin(a1):.1f}" fill="{cor}" stroke="{cor}" stroke-width=".6"/>')
+    rnd = random.Random(semente)
+    for _ in range(crateras):
+        a, d = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.15, 0.7) * r
+        rc = rnd.uniform(0.08, 0.17) * r
+        x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+        pts = " ".join(f"{x + rc * math.cos(k * math.pi / 3):.1f},{y + rc * math.sin(k * math.pi / 3):.1f}" for k in range(6))
+        el.append(f'<polygon points="{pts}" fill="{LUA_SOMBRA}" opacity=".45"/>')
+    return "".join(el)
+
+
+def cordilheira(L: float, base: float, picos: int, y_min: float, y_max: float,
+                claro: str, escuro: str, semente: int, x0: float = 0) -> str:
+    """Serra em polígonos chapados: cada encosta tem uma cor só."""
+    rnd = random.Random(semente)
+    passo = L / picos
+    pts = [(x0 - 10, rnd.uniform(y_min, y_max))]
+    for i in range(1, picos + 1):
+        pts.append((x0 + i * passo + rnd.uniform(-passo * .3, passo * .3), rnd.uniform(y_min, y_max)))
+    pts.append((x0 + L + 10, rnd.uniform(y_min, y_max)))
+    el = [f'<polygon points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in pts)} {x0 + L + 10},{base} {x0 - 10},{base}" fill="{escuro}"/>']
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        if yb < ya:  # encosta que sobe: pega a luz do poente
+            xm = xb + (xb - xa) * .25
+            el.append(f'<polygon points="{xa:.0f},{ya:.0f} {xb:.0f},{yb:.0f} {xm:.0f},{base}" fill="{claro}"/>')
+    return "".join(el)
+
+
+def triangulo(x: float, y: float, tam: float, cor: str, para: str = "direita", classe: str = "") -> str:
+    cls = f' class="{classe}"' if classe else ""
+    if para == "direita":
+        pts = f"{x},{y - tam} {x + tam * 1.2},{y} {x},{y + tam}"
+    else:  # para baixo
+        pts = f"{x - tam},{y - tam * .6} {x + tam},{y - tam * .6} {x},{y + tam * .8}"
+    return f'<polygon points="{pts}" fill="{cor}"{cls}/>'
+
+
+def losango(x: float, y: float, r: float, cor: str) -> str:
+    return f'<polygon points="{x},{y - r} {x + r},{y} {x},{y + r} {x - r},{y}" fill="{cor}"/>'
+
+
+def chip(x: float, y: float, texto: str, cor: str, tam: int = 12) -> str:
+    """Rótulo de painel: caixa chanfrada, quadradinho aceso, letra de placar."""
+    w = largura(texto, "HUD", tam, espaco=1.5) + 44
+    h = tam + 16
+    return (f'<polygon points="{chanfro(x, y, w, h, 6)}" fill="{cor}" fill-opacity=".10" stroke="{cor}" stroke-opacity=".6"/>'
+            f'<rect x="{x + 13}" y="{y + h / 2 - 3.5}" width="7" height="7" fill="{cor}" class="vivo"/>'
+            f'<text x="{x + 29}" y="{y + h / 2 + tam * 0.36:.1f}" font-family="{HUD}" font-size="{tam}" letter-spacing="1.5" fill="{cor}">{escape(texto)}</text>')
 
 
 CSS_VIVO = """
-  .vivo { animation: vivo 3s ease-in-out infinite; }
-  @keyframes vivo { 50% { opacity: .25; } }"""
+  .vivo { animation: vivo 4s ease-in-out infinite; }
+  @keyframes vivo { 50% { opacity: .2; } }"""
+
+
+def estrelas(L: float, A: float, n: int, semente: int, x0: float = 0, y0: float = 0) -> tuple[str, str]:
+    rnd = random.Random(semente)
+    el, css = [], ""
+    for i in range(n):
+        x, y = x0 + rnd.uniform(10, L - 10), y0 + rnd.uniform(6, A)
+        s = 2 if rnd.random() < .8 else 3
+        el.append(f'<rect class="e{semente}_{i}" x="{x:.0f}" y="{y:.0f}" width="{s}" height="{s}" fill="{TINTA}" opacity=".5"/>')
+        css += (f"\n  .e{semente}_{i} {{ animation: tremula {rnd.uniform(7, 15):.1f}s ease-in-out {rnd.uniform(0, 8):.1f}s infinite; }}")
+    css += "\n  @keyframes tremula { 0%, 100% { opacity: .55; } 50% { opacity: .08; } }"
+    return "".join(el), css
 
 
 def grava(nome: str, conteudo: str) -> None:
@@ -235,55 +334,81 @@ def grava(nome: str, conteudo: str) -> None:
 
 # ---------------------------------------------------------------- peças
 def cabecalho() -> None:
-    L, A = 1200, 250
-    pts, css_pts = particulas(560, A, 10, 7, x0=0)
+    L, A = 1200, 300
+    ceu = ceu_em_faixas(0, 0, L, A, [(0, BREU), (.38, "#1b1030"), (.6, "#3c1631"), (.78, VINHO), (.9, OCASO_ESC), (1, OCASO)], 16)
+    pts_estrelas, css = estrelas(L - 380, 150, 26, 7)
 
-    # faixas inclinadas que passam devagar atrás do bloco de código
-    faixas = "".join(
-        f'<polygon class="fx{i}" points="{x},0 {x + w},0 {x + w - 160},{A} {x - 160},{A}" fill="{ROXO}" fill-opacity="{op}"/>'
-        for i, (x, w, op) in enumerate(((880, 70, .10), (980, 26, .14), (1060, 120, .06)))
-    )
-    css = "".join(
-        f"\n  .fx{i} {{ animation: fx{i} {d}s ease-in-out infinite alternate; }}"
-        f"\n  @keyframes fx{i} {{ to {{ transform: translateX({dx}px); }} }}"
-        for i, (d, dx) in enumerate(((22, 40), (17, -30), (26, 24)))
-    )
+    # a lua: grande, baixa demais, descendo sem pressa
+    mx, my, mr = 965, 100, 104
+    halo = f'<circle cx="{mx}" cy="{my}" r="{mr * 1.7:.0f}" fill="url(#halo)" class="halo"/>'
+    a_lua = f'<g class="lua">{halo}{lua(mx, my, mr)}</g>'
 
-    # bloco de caracteres: cada coluna tem um brilho que desce sem pressa
-    rnd = random.Random(5)
-    simbolos = "0123456789abcdef{}<>/=;:+*"
-    cols, linhas, x_ini, y_ini, dx, dy = 9, 8, 900, 52, 28, 22
-    ciclo = 14
-    glifos = []
-    for c in range(cols):
-        atraso_col = rnd.uniform(0, ciclo)
-        for r in range(linhas):
-            if rnd.random() < 0.18:
-                continue
-            g = escape(rnd.choice(simbolos))
-            atraso = atraso_col + r * 0.55
-            glifos.append(
-                f'<text x="{x_ini + c * dx}" y="{y_ini + r * dy}" class="g" style="animation-delay:{atraso:.2f}s"'
-                f' font-family="{MONO}" font-size="15" text-anchor="middle">{g}</text>'
-            )
+    longe = cordilheira(L, A, 9, 196, 236, "#3a1a3c", "#26112c", 11)
+    perto = cordilheira(L, A, 14, 238, 276, "#1a1424", BREU, 23)
+
+    # névoa esverdeada que passa devagar
+    nevoa = (f'<rect class="nev1" x="-300" y="206" width="{L + 600}" height="70" fill="url(#nevoa)"/>'
+             f'<rect class="nev2" x="-300" y="236" width="{L + 600}" height="50" fill="url(#nevoa)" opacity=".7"/>')
+
+    # um pontinho de luz que vaga sozinho perto da serra
+    vagalume = f'<circle class="vaga" cx="420" cy="232" r="2.6" fill="#fff4dc" filter="url(#brilho)"/>'
+
+    # o relógio: contagem e doze segmentos que se apagam um por um
+    xr = L - 64
+    w_cont = largura(CONTAGEM, "HUD", 20, espaco=2)
+    rotulo = f'<text x="{xr - w_cont - 12}" y="263" text-anchor="end" font-family="{HUD}" font-size="11" letter-spacing="2" fill="{CINZA}">RESTAM</text>'
+    partes = CONTAGEM.split(":")
+    tspans = f'<tspan class="dois">:</tspan>'.join(escape(p) for p in partes)
+    contagem = f'<text x="{xr}" y="265" text-anchor="end" font-family="{HUD}" font-size="20" letter-spacing="2" fill="{TINTA}">{tspans}</text>'
+    segs, n_seg, w_seg = [], 12, 14
+    x_seg0 = xr - n_seg * (w_seg + 4) + 4
+    for i in range(n_seg):
+        segs.append(f'<rect class="seg" style="animation-delay:{(n_seg - 1 - i) * 6}s" x="{x_seg0 + i * (w_seg + 4)}" y="276" width="{w_seg}" height="6" fill="{DOENTE}"/>')
+    relogio = rotulo + contagem + "".join(segs)
+
+    x_cursor = 70 + largura(PROMPT, "HUD", 16, espaco=1) + 8
     css += f"""
-  .g {{ fill: {ROXO_LUZ}; opacity: .16; animation: brilha {ciclo}s linear infinite; }}
-  @keyframes brilha {{ 0% {{ fill: {TERMINAL}; opacity: .9; }} 4% {{ fill: {ROXO_LUZ}; opacity: .16; }} 100% {{ fill: {ROXO_LUZ}; opacity: .16; }} }}
-  .cursor {{ animation: pisca 1.2s steps(1) infinite; }}
+  .lua {{ animation: lua 40s ease-in-out infinite alternate; }}
+  @keyframes lua {{ to {{ transform: translateY(7px); }} }}
+  .halo {{ animation: halo 12s ease-in-out infinite; }}
+  @keyframes halo {{ 50% {{ opacity: .55; }} }}
+  .nev1 {{ animation: nev1 46s ease-in-out infinite alternate; }}
+  @keyframes nev1 {{ to {{ transform: translateX(220px); }} }}
+  .nev2 {{ animation: nev2 34s ease-in-out infinite alternate; }}
+  @keyframes nev2 {{ to {{ transform: translateX(-180px); }} }}
+  .vaga {{ animation: vaga 30s ease-in-out infinite; }}
+  @keyframes vaga {{ 0%, 100% {{ transform: translate(0,0); opacity: 0; }} 10% {{ opacity: .9; }}
+    30% {{ transform: translate(60px,-18px); }} 55% {{ transform: translate(130px,4px); opacity: .7; }}
+    80% {{ transform: translate(200px,-10px); opacity: .9; }} 92% {{ opacity: 0; }} }}
+  .dois {{ animation: pisca 2s steps(1) infinite; }}
+  .cursor {{ animation: pisca 2.4s steps(1) infinite; }}
   @keyframes pisca {{ 50% {{ opacity: 0; }} }}
-  .gorro {{ animation: flutua 7s ease-in-out infinite; }}
-  @keyframes flutua {{ 50% {{ transform: translateY(-4px); }} }}{css_pts}"""
+  .seg {{ animation: apaga 72s steps(1) infinite; }}
+  @keyframes apaga {{ 0% {{ opacity: 1; }} 8.33% {{ opacity: .12; }} 100% {{ opacity: .12; }} }}"""
 
-    x_prompt_fim = 72 + largura_mono(PROMPT, 18) + 10
-    corpo = f"""{fundo(L, A)}
-<clipPath id="corte"><rect width="{L}" height="{A}" rx="16"/></clipPath>
-<g clip-path="url(#corte)">{faixas}</g>
-{pts}
-{''.join(glifos)}
-{pixels(GORRO, 1100, 184, 4, "gorro")}
-<text x="72" y="94" font-family="{MONO}" font-size="18" fill="{LILAS}">{escape(PROMPT)}</text>
-<rect class="cursor" x="{x_prompt_fim:.0f}" y="79" width="10" height="19" fill="{TERMINAL}"/>
-<text x="68" y="180" font-family="{SG}" font-size="80" font-weight="700" fill="{TINTA}" letter-spacing="-2">{escape(NOME)}</text>"""
+    corpo = f"""<defs>{defs_comuns()}
+  <radialGradient id="halo"><stop offset=".55" stop-color="{OCASO}" stop-opacity=".22"/><stop offset="1" stop-color="{VINHO}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="nevoa" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{DOENTE}" stop-opacity="0"/><stop offset=".5" stop-color="{DOENTE}" stop-opacity=".16"/><stop offset="1" stop-color="{DOENTE}" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="corte"><polygon points="{chanfro(0, 0, L, A, 18)}"/></clipPath>
+</defs>
+<g clip-path="url(#corte)" shape-rendering="crispEdges">{ceu}</g>
+<g clip-path="url(#corte)">
+{pts_estrelas}
+{a_lua}
+{longe}
+<rect width="{L}" height="{A}" fill="url(#pontilhado)" opacity=".16" shape-rendering="crispEdges"/>
+{nevoa}
+{vagalume}
+{perto}
+</g>
+<polygon points="{chanfro(.5, .5, L - 1, A - 1, 18)}" fill="none" stroke="{BORDA}"/>
+<text x="70" y="82" font-family="{HUD}" font-size="16" letter-spacing="1" fill="{CINZA}">{escape(PROMPT)}</text>
+<rect class="cursor" x="{x_cursor:.0f}" y="68" width="10" height="16" fill="{DOENTE}"/>
+<text x="70" y="176" font-family="{PX}" font-size="78" font-weight="700" fill="{VINHO}" opacity=".9">{escape(NOME)}</text>
+<text x="66" y="172" font-family="{PX}" font-size="78" font-weight="700" fill="{TINTA}">{escape(NOME)}</text>
+{relogio}"""
     grava("cabecalho.svg", svg(L, A, corpo, NOME, css))
 
 
@@ -291,74 +416,100 @@ def secao(chave: str) -> None:
     """Título de seção em duas versões (fundo claro e escuro do GitHub)."""
     rotulo = SECOES[chave]
     L, A = 1200, 60
-    for tema, cor_txt, cor_linha in (
-        ("escuro", ROXO_LUZ, BORDA),
-        ("claro", ROXO, "#d9d3e6"),
+    for tema, cor_txt, cor_linha, cor_marca in (
+        ("escuro", TINTA, BORDA, OCASO),
+        ("claro", VINHO, "#d9cfdc", OCASO_ESC),
     ):
-        x_fim = 8 + len(rotulo) * 26 * 0.56 + 24
-        corpo = f"""<text x="6" y="{A / 2 + 9}" font-family="{SG}" font-size="28" font-weight="700" letter-spacing="-.3" fill="{cor_txt}">{escape(rotulo)}</text>
-<rect x="{x_fim:.0f}" y="{A / 2 + 1}" width="{L - x_fim - 8:.0f}" height="1" fill="{cor_linha}"/>"""
+        x_txt = 34
+        x_fim = x_txt + largura(rotulo, "PX", 30, 700) + 22
+        tracos = "".join(
+            f'<rect x="{x:.0f}" y="{A / 2 + 1}" width="8" height="3" fill="{cor_linha}"/>'
+            for x in range(int(x_fim), L - 10, 14)
+        )
+        corpo = f"""{losango(14, A / 2 - 1, 8, cor_marca)}
+<text x="{x_txt}" y="{A / 2 + 10}" font-family="{PX}" font-size="30" font-weight="700" fill="{cor_txt}">{escape(rotulo)}</text>
+<g shape-rendering="crispEdges">{tracos}</g>"""
         grava(f"secao-{chave}-{tema}.svg", svg(L, A, corpo, rotulo))
 
 
 # ---------------------------------------------------------------- ilustrações dos cartões
+def janela_ceu(L: float, id_: str) -> str:
+    """O quadro de cima de cada cartão: um pedaço de céu de fim de tarde."""
+    x, y, w, h = 14, 14, L - 28, 232
+    ceu = ceu_em_faixas(x, y, w, h, [(0, BREU), (.55, "#1c1032"), (.85, "#3a1530"), (1, VINHO)], 10)
+    return f"""<clipPath id="j{id_}"><polygon points="{chanfro(x, y, w, h, 10)}"/></clipPath>
+<g clip-path="url(#j{id_})" shape-rendering="crispEdges">{ceu}<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#pontilhado)" opacity=".18"/></g>
+<polygon points="{chanfro(x, y, w, h, 10)}" fill="none" stroke="{BORDA}"/>"""
+
+
+def poligono_regular(cx: float, cy: float, r: float, lados: int, giro: float = 0) -> str:
+    return " ".join(f"{cx + r * math.cos(giro + 2 * math.pi * k / lados):.1f},{cy + r * math.sin(giro + 2 * math.pi * k / lados):.1f}"
+                    for k in range(lados))
+
+
 def ilustra_radar(cx: float, cy: float) -> tuple[str, str]:
     aneis = "".join(
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity="{0.12 + i * 0.05:.2f}"/>'
-        for i, r in enumerate((86, 62, 38, 14))
+        f'<polygon points="{poligono_regular(cx, cy, r, 8, math.pi / 8)}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity="{0.14 + i * 0.06:.2f}"/>'
+        for i, r in enumerate((88, 64, 40, 16))
     )
-    cruz = f'<path d="M{cx - 92},{cy} H{cx + 92} M{cx},{cy - 92} V{cy + 92}" stroke="{ROXO_LUZ}" stroke-opacity=".1"/>'
+    cruz = f'<path d="M{cx - 94},{cy} H{cx + 94} M{cx},{cy - 94} V{cy + 94}" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>'
     a = math.radians(-40)
-    varredura = f"""<g class="varre"><path d="M{cx},{cy} L{cx + 86},{cy} A86,86 0 0,0 {cx + 86 * math.cos(a):.1f},{cy + 86 * math.sin(a):.1f} Z" fill="{ROXO}" fill-opacity=".35"/>
-<line x1="{cx}" y1="{cy}" x2="{cx + 86}" y2="{cy}" stroke="{ROXO_LUZ}" stroke-width="2"/></g>"""
+    varredura = f"""<g class="varre"><polygon points="{cx},{cy} {cx + 88},{cy} {cx + 88 * math.cos(a / 2):.1f},{cy + 88 * math.sin(a / 2):.1f} {cx + 88 * math.cos(a):.1f},{cy + 88 * math.sin(a):.1f}" fill="{OCASO}" fill-opacity=".28"/>
+<line x1="{cx}" y1="{cy}" x2="{cx + 88}" y2="{cy}" stroke="{OCASO}" stroke-width="2"/></g>"""
     rnd = random.Random(2)
     pontos = []
     for _ in range(8):
         ang, dist = rnd.uniform(0, 360), rnd.uniform(22, 80)
-        pontos.append(f'<circle cx="{cx + dist * math.cos(math.radians(ang)):.0f}" cy="{cy + dist * math.sin(math.radians(ang)):.0f}" r="2.5" fill="{LILAS}" opacity=".35"/>')
-    pontos.append(f'<circle cx="{cx + 44}" cy="{cy - 36}" r="4.5" fill="{TERMINAL}" filter="url(#brilho)" class="vivo"/>')
+        pontos.append(f'<rect x="{cx + dist * math.cos(math.radians(ang)) - 2:.0f}" y="{cy + dist * math.sin(math.radians(ang)) - 2:.0f}" width="4" height="4" fill="{CINZA}" opacity=".35"/>')
+    pontos.append(f'<rect x="{cx + 40}" y="{cy - 40}" width="8" height="8" fill="{DOENTE}" filter="url(#brilho)" class="vivo"/>')
     css = f"""
-  .varre {{ transform-origin: {cx}px {cy}px; animation: varre 9s linear infinite; }}
+  .varre {{ transform-origin: {cx}px {cy}px; animation: varre 14s linear infinite; }}
   @keyframes varre {{ to {{ transform: rotate(360deg); }} }}"""
     return aneis + cruz + varredura + "".join(pontos), css
 
 
 def ilustra_barras(cx: float, cy: float) -> tuple[str, str]:
-    # meses: receita (barra) e o que sobra (parte verde)
+    # meses: receita (bloco roxo) e o que sobra (bloco verde), desenhados como prismas
     meses = [(0.80, 0.30), (0.78, 0.36), (0.60, 0.28), (0.70, 0.16), (0.63, 0.34), (0.86, 0.44)]
-    larg, gap, alt_max = 24, 12, 150
-    x0 = cx - (len(meses) * (larg + gap) - gap) / 2
+    larg, gap, alt_max, prof = 22, 14, 150, 8
+    x0 = cx - (len(meses) * (larg + gap) - gap) / 2 - prof / 2
     base = cy + alt_max / 2
-    el, css = [f'<line x1="{x0 - 12}" y1="{base}" x2="{x0 + len(meses) * (larg + gap)}" y2="{base}" stroke="{LILAS}" stroke-opacity=".3"/>'], ""
-    topo = []
+    el = [f'<line x1="{x0 - 12}" y1="{base}" x2="{x0 + len(meses) * (larg + gap) + 4}" y2="{base}" stroke="{CINZA}" stroke-opacity=".3"/>']
+    css, topo = "", []
+
+    def prisma(x, y, w, h, frente, lado, cima, classe):
+        return (f'<g class="{classe}"><rect x="{x:.0f}" y="{y:.0f}" width="{w}" height="{h:.0f}" fill="{frente}"/>'
+                f'<polygon points="{x + w:.0f},{y:.0f} {x + w + prof:.0f},{y - prof:.0f} {x + w + prof:.0f},{y + h - prof:.0f} {x + w:.0f},{y + h:.0f}" fill="{lado}"/>'
+                f'<polygon points="{x:.0f},{y:.0f} {x + prof:.0f},{y - prof:.0f} {x + w + prof:.0f},{y - prof:.0f} {x + w:.0f},{y:.0f}" fill="{cima}"/></g>')
+
     for i, (receita, sobra) in enumerate(meses):
         x = x0 + i * (larg + gap)
         h, hs = receita * alt_max, sobra * alt_max
-        el.append(f'<rect class="b{i}" x="{x:.0f}" y="{base - h:.0f}" width="{larg}" height="{h:.0f}" rx="3" fill="{ROXO}" fill-opacity=".18" stroke="{ROXO_LUZ}" stroke-opacity=".35"/>')
-        el.append(f'<rect class="b{i}" x="{x:.0f}" y="{base - hs:.0f}" width="{larg}" height="{hs:.0f}" rx="3" fill="{KOKIRI_LUZ}" fill-opacity=".9"/>')
-        topo.append((x + larg / 2, base - hs - 12))
+        el.append(prisma(x, base - h, larg, h - hs, "#2c1a48", "#1c1030", "#4a2f73", f"b{i}"))
+        el.append(prisma(x, base - hs, larg, hs, DOENTE, DOENTE_ESC, "#c9d97a", f"b{i}"))
+        topo.append((x + larg / 2, base - hs - 14))
         css += (f"\n  .b{i} {{ transform-origin: {x + larg / 2:.0f}px {base:.0f}px;"
-                f" animation: cresce 7s cubic-bezier(.2,.8,.2,1) {0.2 * i:.1f}s infinite; }}")
+                f" animation: cresce 10s cubic-bezier(.2,.8,.2,1) {0.3 * i:.1f}s infinite; }}")
     d = "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in topo)
-    el.append(f'<path d="{d}" fill="none" stroke="{TERMINAL}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".7"/>')
+    el.append(f'<path d="{d}" fill="none" stroke="{OCASO}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".8"/>')
     css += "\n  @keyframes cresce { 0% { transform: scaleY(0); } 20%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0); } }"
     return "".join(el), css
 
 
 def ilustra_leque(cx: float, cy: float) -> tuple[str, str]:
-    cores = ["#241d33", ROXO, "#8a76c2", "#cfc6e2", "#e9e4f2", KOKIRI_LUZ, KOKIRI]
+    cores = ["#241a38", ROXO, VINHO, VINHO_LUZ, OCASO, LUA, DOENTE]
     el, css = [], ""
     pivo_y = cy + 84
     for i, cor in enumerate(cores):
         ang = -48 + i * 16
         el.append(
-            f'<g class="l{i}"><rect x="{cx - 19}" y="{pivo_y - 162}" width="38" height="162" rx="7" fill="{cor}" stroke="{NOITE}" stroke-width="2"/>'
-            f'<rect x="{cx - 13}" y="{pivo_y - 154}" width="26" height="8" rx="2" fill="{NOITE}" fill-opacity=".2"/></g>'
+            f'<g class="l{i}"><polygon points="{chanfro(cx - 19, pivo_y - 162, 38, 162, 6)}" fill="{cor}" stroke="{BREU}" stroke-width="2"/>'
+            f'<rect x="{cx - 13}" y="{pivo_y - 152}" width="26" height="6" fill="{BREU}" fill-opacity=".25"/></g>'
         )
         css += (f"\n  .l{i} {{ transform-origin: {cx}px {pivo_y}px; transform: rotate({ang:.1f}deg);"
-                f" animation: abre{i} 9s ease-in-out infinite; }}"
+                f" animation: abre{i} 12s ease-in-out infinite; }}"
                 f"\n  @keyframes abre{i} {{ 0%,40%,100% {{ transform: rotate({ang:.1f}deg); }} 60%,75% {{ transform: rotate({ang * 0.15:.1f}deg); }} }}")
-    el.append(f'<circle cx="{cx}" cy="{pivo_y - 12}" r="5" fill="{NOITE}" stroke="{TERMINAL}" stroke-width="2"/>')
+    el.append(f'<rect x="{cx - 5}" y="{pivo_y - 17}" width="10" height="10" fill="{BREU}" stroke="{OCASO}" stroke-width="2" transform="rotate(45 {cx} {pivo_y - 12})"/>')
     return "".join(el), css
 
 
@@ -366,133 +517,154 @@ def cartao(chave: str, ilustra) -> None:
     p = PROJETOS[chave]
     L, A = 400, 460
     desenho, css = ilustra(L / 2, 128)
-    linhas = quebra(p["texto"], 30)
+    linhas = quebra(p["texto"], L - 56, 21)
     assert len(linhas) <= 2, f"texto do cartão {chave} passou de 2 linhas"
-    tam_titulo = 36 if len(p["titulo"]) <= 14 else 31
+    tam_titulo = min(36, (L - 56) / largura(p["titulo"], "PX", 1, 700))
     txt = "".join(
-        f'<text x="28" y="{362 + i * 30}" font-family="{SG}" font-size="22" fill="{LILAS}">{escape(l)}</text>'
+        f'<text x="28" y="{366 + i * 29}" font-family="{PX}" font-size="21" fill="{CINZA}">{escape(l)}</text>'
         for i, l in enumerate(linhas)
     )
-    tags = f'<text x="28" y="{A - 26}" font-family="{MONO}" font-size="15" fill="{LILAS}" opacity=".75">' + \
-        f' <tspan fill="{ROXO_LUZ}">/</tspan> '.join(escape(t) for t in p["tags"]) + "</text>"
-    corpo = f"""{fundo(L, A, "f" + chave)}
-<rect x="14" y="14" width="{L - 28}" height="232" rx="10" fill="{NOITE}" stroke="{BORDA}"/>
+    tags = f'<text x="28" y="{A - 28}" font-family="{HUD}" font-size="12" letter-spacing="1" fill="{CINZA}" opacity=".8">' + \
+        f' <tspan fill="{OCASO}">/</tspan> '.join(escape(t) for t in p["tags"]) + "</text>"
+    corpo = f"""{painel(L, A, "f" + chave)}
+{janela_ceu(L, chave)}
 {desenho}
-{chip(28, 268, p['status'], p['cor'])}
-<text x="28" y="{330}" font-family="{SG}" font-size="{tam_titulo}" font-weight="700" fill="{TINTA}" letter-spacing="-.5">{escape(p['titulo'])}</text>
+{chip(28, 266, p['status'], p['cor'])}
+<text x="28" y="{332}" font-family="{PX}" font-size="{tam_titulo:.1f}" font-weight="700" fill="{TINTA}">{escape(p['titulo'])}</text>
 {txt}
 {tags}"""
     grava(f"projeto-{chave}.svg", svg(L, A, corpo, f"{p['titulo']}: {p['texto']}", css + CSS_VIVO))
 
 
 def sobre() -> None:
-    """Quem é ele: um parágrafo curto, ao lado da foto."""
+    """Quem é ele: caixa de diálogo de jogo antigo, ao lado da foto."""
     L, A = 1000, 300
+    for l in SOBRE:
+        assert largura(l, "PX", 22) < L - 80, f"linha do sobre larga demais: {l}"
     linhas = "".join(
-        f'<text x="40" y="{128 + i * 34}" font-family="{SG}" font-size="23" fill="{LILAS}">{escape(l)}</text>'
+        f'<text x="44" y="{124 + i * 34}" font-family="{PX}" font-size="22" fill="{CINZA}">{escape(l)}</text>'
         for i, l in enumerate(SOBRE)
     )
-    corpo = f"""<defs><linearGradient id="fs" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="{ROXO}" stop-opacity=".22"/><stop offset=".6" stop-color="{CAIXA}"/><stop offset="1" stop-color="{NOITE}"/>
-</linearGradient></defs>
-<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}"/>
-<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="url(#fs)" stroke="{BORDA}"/>
-<text x="40" y="76" font-family="{SG}" font-size="36" font-weight="700" fill="{TINTA}" letter-spacing="-.5">{escape(SOBRE_TITULO)}</text>
+    corpo = f"""<defs>{defs_comuns()}
+  <linearGradient id="fs" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="{ROXO}" stop-opacity=".55"/><stop offset=".55" stop-color="{NOITE}"/><stop offset="1" stop-color="#160c1c"/>
+  </linearGradient>
+  <clipPath id="cs"><rect width="{L}" height="{A}" rx="22"/></clipPath>
+</defs>
+<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="22" fill="url(#fs)" stroke="{BORDA}"/>
+<g clip-path="url(#cs)"><rect width="{L}" height="{A}" fill="url(#blocos)" opacity=".3"/></g>
+<rect x="8" y="8" width="{L - 16}" height="{A - 16}" rx="16" fill="none" stroke="{TINTA}" stroke-opacity=".22" stroke-width="2"/>
+<text x="44" y="74" font-family="{PX}" font-size="36" font-weight="700" fill="{TINTA}">{escape(SOBRE_TITULO)}</text>
 {linhas}
-<circle cx="45" cy="{A - 34}" r="4" fill="{TERMINAL}" class="vivo"/>
-<text x="60" y="{A - 29}" font-family="{MONO}" font-size="15" fill="{ROXO_LUZ}">{escape(SOBRE_PE)}</text>"""
-    grava("sobre.svg", svg(L, A, corpo, SOBRE_TITULO + " " + " ".join(SOBRE) + " " + SOBRE_PE, CSS_VIVO))
+<rect x="44" y="{A - 42}" width="7" height="7" fill="{DOENTE}" class="vivo"/>
+<text x="60" y="{A - 33}" font-family="{HUD}" font-size="13" letter-spacing="1" fill="{ROXO_LUZ}">{escape(SOBRE_PE)}</text>
+{triangulo(L - 46, A - 40, 9, OCASO, "baixo", "proximo")}"""
+    css = CSS_VIVO + """
+  .proximo { animation: proximo 2.4s ease-in-out infinite; }
+  @keyframes proximo { 50% { transform: translateY(4px); opacity: .55; } }"""
+    grava("sobre.svg", svg(L, A, corpo, SOBRE_TITULO + " " + " ".join(SOBRE) + " " + SOBRE_PE, css))
 
 
 def trilha() -> None:
-    """A carreira numa lista seca: grão, grade fina, um clarão lento e o centro em linha fina no pé."""
+    """A carreira como um registro: lista seca em cima, o centro de madrugada embaixo, com a torre do relógio."""
     L, A = 1200, 480
-    y0, passo = 138, 50
+    y0, passo = 140, 50
     el = [
-        f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
-        # grade fina
-        "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{A}" stroke="{ROXO}" stroke-opacity=".07"/>' for x in range(100, L, 100)),
-        f'<g clip-path="url(#corteT)"><rect width="{L}" height="{A}" filter="url(#grao)" opacity=".10"/></g>',
-        # título
-        f'<text x="48" y="70" font-family="{SG}" font-size="34" font-weight="700" letter-spacing="-.5" fill="{TINTA}">{escape(TRILHA_TITULO)}</text>',
-        f'<line x1="48" y1="94" x2="{L - 48}" y2="94" stroke="{ROXO_LUZ}" stroke-opacity=".5"/>',
+        f'<rect width="{L}" height="{A}" fill="url(#ceuT)"/>',
+        f'<rect width="{L}" height="{A}" fill="url(#pontilhado)" opacity=".14" shape-rendering="crispEdges"/>',
+        f'<g opacity=".5">{lua(1110, 62, 30, 14, 5, 3)}</g>',
+        f'<text x="48" y="72" font-family="{PX}" font-size="34" font-weight="700" fill="{TINTA}">{escape(TRILHA_TITULO)}</text>',
+        "".join(f'<rect x="{x}" y="94" width="8" height="2" fill="{ROXO_LUZ}" opacity=".5"/>' for x in range(48, L - 48, 12)),
     ]
     for i, (quando, nome, nota) in enumerate(TRILHA):
         y = y0 + i * passo
         ultimo = i == len(TRILHA) - 1
-        el.append(f'<text x="48" y="{y}" font-family="{MONO}" font-size="16" letter-spacing="1" fill="{TERMINAL if ultimo else ROXO_LUZ}">{escape(quando)}</text>')
-        el.append(f'<text x="140" y="{y}" font-family="{SG}" font-size="21" font-weight="700" letter-spacing="1.5" fill="{TINTA}">{escape(nome.upper())}</text>')
-        el.append(f'<text x="520" y="{y}" font-family="{SG}" font-size="20" fill="{LILAS}">{escape(nota)}</text>')
+        el.append(f'<text x="48" y="{y}" font-family="{HUD}" font-size="15" letter-spacing="1" fill="{DOENTE if ultimo else OCASO}">{escape(quando)}</text>')
+        el.append(f'<text x="140" y="{y}" font-family="{PX}" font-size="21" font-weight="700" letter-spacing="1" fill="{TINTA}">{escape(nome.upper())}</text>')
+        el.append(f'<text x="520" y="{y}" font-family="{PX}" font-size="20" fill="{CINZA}">{escape(nota)}</text>')
         if ultimo:
-            el.append(f'<circle cx="{140 + len(nome) * 21 * 0.66 + 20:.0f}" cy="{y - 7}" r="4" fill="{TERMINAL}" class="vivo"/>')
+            x_fim = 140 + largura(nome.upper(), "PX", 21, 700, espaco=1) + 14
+            el.append(f'<rect x="{x_fim:.0f}" y="{y - 11}" width="7" height="7" fill="{DOENTE}" class="vivo"/>')
         else:
-            el.append(f'<line x1="48" y1="{y + 18}" x2="{L - 48}" y2="{y + 18}" stroke="{BORDA}" stroke-dasharray="2 6"/>')
+            el.append("".join(f'<rect x="{x}" y="{y + 18}" width="2" height="2" fill="{BORDA}"/>' for x in range(48, L - 48, 8)))
 
-    # o centro de madrugada em linha fina: prédios atrás, viaduto na frente
-    base, deck = A - 34, A - 78
-    traco = f'fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".32" stroke-width="1"'
+    # o centro de madrugada: prédios chapados, uma torre com relógio, viaduto na frente
+    base, deck = A - 34, A - 80
     predios = [(48, 60, 34), (120, 40, 52), (172, 70, 26), (300, 46, 62), (360, 80, 38), (520, 54, 46),
-               (590, 36, 78), (640, 90, 32), (800, 50, 56), (862, 64, 40), (980, 44, 68), (1040, 70, 30)]
+               (640, 90, 32), (800, 50, 56), (862, 64, 40), (980, 44, 68), (1040, 70, 30)]
     for x, w, h in predios:
-        el.append(f'<rect x="{x}" y="{deck - h}" width="{w}" height="{h}" {traco}/>')
-    alto = next(p for p in predios if p[2] == 78)
-    el.append(f'<line x1="{alto[0] + alto[1] / 2}" y1="{deck - 78}" x2="{alto[0] + alto[1] / 2}" y2="{deck - 98}" stroke="{ROXO_LUZ}" stroke-opacity=".32"/>')
+        el.append(f'<rect x="{x}" y="{deck - h}" width="{w}" height="{h}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>')
+    # torre
+    tx, tw, th = 590, 36, 108
+    el.append(f'<rect x="{tx}" y="{deck - th}" width="{tw}" height="{th}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".3"/>')
+    el.append(f'<polygon points="{tx - 4},{deck - th} {tx + tw / 2},{deck - th - 26} {tx + tw + 4},{deck - th}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".3"/>')
+    rcx, rcy = tx + tw / 2, deck - th + 22
+    el.append(f'<polygon points="{poligono_regular(rcx, rcy, 11, 8, math.pi / 8)}" fill="{LUA}" fill-opacity=".18" stroke="{LUA}" stroke-opacity=".5"/>')
+    el.append(f'<line class="ponteiro" x1="{rcx}" y1="{rcy}" x2="{rcx}" y2="{rcy - 8}" stroke="{OCASO}" stroke-width="1.5"/>')
+    el.append(f'<line x1="{rcx}" y1="{rcy}" x2="{rcx + 5}" y2="{rcy}" stroke="{LUA}" stroke-opacity=".7" stroke-width="1.5"/>')
     rnd = random.Random(12)
-    for k in range(14):
+    for k in range(16):
         x, w, h = rnd.choice(predios)
         jx, jy = x + rnd.uniform(6, w - 12), deck - rnd.uniform(10, h - 10)
         cls = ' class="janela"' if k == 3 else ""
-        cor = TERMINAL if k == 3 else ROXO_LUZ
-        el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="4" fill="{cor}" opacity=".45"{cls}/>')
-    el.append(f'<rect x="24" y="{deck}" width="{L - 48}" height="8" fill="{NOITE}" stroke="{ROXO_LUZ}" stroke-opacity=".45"/>')
+        cor = DOENTE if k == 3 else OCASO
+        el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="4" fill="{cor}" opacity=".55"{cls}/>')
+    el.append(f'<rect class="nevT" x="-200" y="{deck - 50}" width="{L + 400}" height="60" fill="url(#nevoaT)"/>')
+    el.append(f'<rect x="24" y="{deck}" width="{L - 48}" height="8" fill="{BREU}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
     for x in range(80, L - 40, 90):
-        el.append(f'<path d="M{x - 6},{deck + 8} L{x - 4},{base} M{x + 6},{deck + 8} L{x + 4},{base}" {traco}/>')
+        el.append(f'<polygon points="{x - 7},{deck + 8} {x + 7},{deck + 8} {x + 4},{base} {x - 4},{base}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
     el.append(f'<line x1="24" y1="{base}" x2="{L - 24}" y2="{base}" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
-    el.append(f'<circle class="farol" cx="24" cy="{deck - 3}" r="2" fill="{ROXO_LUZ}"/>')
-    el.append(f'<text x="{L - 48}" y="{A - 12}" text-anchor="end" font-family="{MONO}" font-size="13" letter-spacing="3" fill="{LILAS}" opacity=".6">{escape(TRILHA_RODAPE)}</text>')
-    # strobe: um clarão fraco de vez em quando
-    el.append(f'<rect class="strobe" width="{L}" height="{A}" rx="16" fill="#ffffff"/>')
+    el.append(f'<rect class="farol" x="24" y="{deck - 5}" width="5" height="3" fill="{OCASO}"/>')
+    el.append(f'<text x="{L - 48}" y="{A - 12}" text-anchor="end" font-family="{HUD}" font-size="11" letter-spacing="3" fill="{CINZA}" opacity=".6">{escape(TRILHA_RODAPE)}</text>')
 
     css = f"""
-  .strobe {{ opacity: 0; animation: strobe 11s linear infinite; }}
-  @keyframes strobe {{ 0%, 88%, 90%, 92%, 100% {{ opacity: 0; }} 89% {{ opacity: .05; }} 91% {{ opacity: .035; }} }}
-  .farol {{ animation: farol 18s linear infinite; }}
+  .farol {{ animation: farol 24s linear infinite; }}
   @keyframes farol {{ 0% {{ transform: translateX(0); opacity: 0; }} 5% {{ opacity: .9; }} 95% {{ opacity: .9; }} 100% {{ transform: translateX({L - 48}px); opacity: 0; }} }}
-  .janela {{ animation: vivo 5s ease-in-out infinite; }}{CSS_VIVO}"""
-    defs = f"""<defs>
-  <filter id="grao" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
-    <feColorMatrix type="saturate" values="0"/>
-  </filter>
-  <clipPath id="corteT"><rect width="{L}" height="{A}" rx="16"/></clipPath>
+  .ponteiro {{ transform-origin: {rcx}px {rcy}px; animation: gira 60s linear infinite; }}
+  @keyframes gira {{ to {{ transform: rotate(360deg); }} }}
+  .nevT {{ animation: nevT 40s ease-in-out infinite alternate; }}
+  @keyframes nevT {{ to {{ transform: translateX(160px); }} }}
+  .janela {{ animation: vivo 6s ease-in-out infinite; }}{CSS_VIVO}"""
+    defs = f"""<defs>{defs_comuns()}
+  <linearGradient id="ceuT" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{NOITE}"/><stop offset=".6" stop-color="#140d22"/><stop offset="1" stop-color="#2a1028"/>
+  </linearGradient>
+  <linearGradient id="nevoaT" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{DOENTE}" stop-opacity="0"/><stop offset=".6" stop-color="{DOENTE}" stop-opacity=".1"/><stop offset="1" stop-color="{DOENTE}" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="corteT"><polygon points="{chanfro(0, 0, L, A, 16)}"/></clipPath>
 </defs>"""
     titulo = "Trilha, " + TRILHA_TITULO + ": " + "; ".join(f"{q}, {n}: {d}" for q, n, d in TRILHA)
-    grava("trilha.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
+    corpo = (defs + f'\n<g clip-path="url(#corteT)">' + "\n".join(el) + "</g>"
+             f'\n<polygon points="{chanfro(.5, .5, L - 1, A - 1, 16)}" fill="none" stroke="{BORDA}"/>')
+    grava("trilha.svg", svg(L, A, corpo, titulo, css))
 
 
 def fora() -> None:
-    """Fora do terminal: uma faixa curta, com grão."""
+    """Fora do terminal: uma faixa curta, serra baixa no fundo."""
     L, A = 1200, 190
-    linhas = quebra(FORA_TEXTO, 92)
+    linhas = quebra(FORA_TEXTO, 860, 21)
     assert len(linhas) <= 3, "texto do fora do terminal passou de 3 linhas"
     txt = "".join(
-        f'<text x="48" y="{106 + i * 32}" font-family="{SG}" font-size="22" fill="{LILAS}">{escape(l)}</text>'
+        f'<text x="48" y="{104 + i * 30}" font-family="{PX}" font-size="21" fill="{CINZA}">{escape(l)}</text>'
         for i, l in enumerate(linhas)
     )
-    corpo = f"""<defs>
-  <filter id="grao" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
-    <feColorMatrix type="saturate" values="0"/>
-  </filter>
-  <clipPath id="corteF"><rect width="{L}" height="{A}" rx="16"/></clipPath>
+    serra = cordilheira(330, A, 5, 120, 160, "#2a1530", "#170d1f", 41, x0=L - 330)
+    corpo = f"""<defs>{defs_comuns()}
   <linearGradient id="ff" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="{ROXO}" stop-opacity=".22"/><stop offset=".55" stop-color="{NOITE}"/>
+    <stop offset="0" stop-color="{NOITE}"/><stop offset=".62" stop-color="{NOITE}"/><stop offset="1" stop-color="#2a1028"/>
   </linearGradient>
+  <clipPath id="cf"><polygon points="{chanfro(0, 0, L, A, 14)}"/></clipPath>
 </defs>
-<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}"/>
-<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="url(#ff)" stroke="{BORDA}"/>
-<g clip-path="url(#corteF)"><rect width="{L}" height="{A}" filter="url(#grao)" opacity=".08"/></g>
-<text x="48" y="62" font-family="{SG}" font-size="30" font-weight="700" letter-spacing="-.5" fill="{TINTA}">fora do terminal</text>
+<g clip-path="url(#cf)">
+<rect width="{L}" height="{A}" fill="url(#ff)"/>
+<g opacity=".7">{lua(L - 120, 62, 22, 12, 9, 2)}</g>
+{serra}
+<rect width="{L}" height="{A}" fill="url(#pontilhado)" opacity=".14" shape-rendering="crispEdges"/>
+<rect width="{L}" height="{A}" fill="url(#blocos)" opacity=".25"/>
+</g>
+<polygon points="{chanfro(.5, .5, L - 1, A - 1, 14)}" fill="none" stroke="{BORDA}"/>
+<text x="48" y="60" font-family="{PX}" font-size="30" font-weight="700" fill="{TINTA}">fora do terminal</text>
 {txt}"""
     grava("fora.svg", svg(L, A, corpo, "Fora do terminal: " + FORA_TEXTO))
 
@@ -505,67 +677,73 @@ def arquitetura(chave: str) -> None:
     tem_lado = "lado" in d
     x_col, w_col = 24, (230 if tem_lado else 290)
     cx = x_col + w_col / 2
-    el = [f'<rect x=".5" y=".5" width="{L - 1}" height="{A - 1}" rx="16" fill="{NOITE}" stroke="{BORDA}"/>',
-          f'<text x="24" y="44" font-family="{MONO}" font-size="14" letter-spacing="2" fill="{ROXO_LUZ}">{escape(d["titulo"])}</text>']
+    el = [painel(L, A, "a" + chave),
+          f'<text x="24" y="44" font-family="{HUD}" font-size="12" letter-spacing="1.5" fill="{OCASO}">{escape(d["titulo"])}</text>']
 
     def caixa(x, y, w, nome, sub, destaque=False):
-        borda = ROXO_LUZ if destaque else BORDA
-        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{CAIXA}" stroke="{borda}"/>'
-                f'<text x="{x + 16}" y="{y + 29}" font-family="{SG}" font-size="22" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
-                f'<text x="{x + 16}" y="{y + 53}" font-family="{SG}" font-size="16" fill="{LILAS}">{escape(sub)}</text>')
+        borda = OCASO if destaque else BORDA
+        tam = min(22, (w - 28) / largura(nome, "PX", 1, 700))
+        return (f'<polygon points="{chanfro(x, y, w, h, 8)}" fill="{CAIXA}" stroke="{borda}"/>'
+                f'<text x="{x + 16}" y="{y + 30}" font-family="{PX}" font-size="{tam:.1f}" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
+                f'<text x="{x + 16}" y="{y + 53}" font-family="{PX}" font-size="15" fill="{CINZA}">{escape(sub)}</text>')
 
     ys = [y0 + i * passo for i in range(len(d["pecas"]))]
-    # ligações: tracejado que corre devagar, de cima pra baixo
     for a, b in zip(ys, ys[1:]):
-        el.append(f'<line class="fluxo" x1="{cx}" y1="{a + h}" x2="{cx}" y2="{b}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
-        el.append(f'<path d="M{cx - 5},{b - 7} L{cx},{b - 1} L{cx + 5},{b - 7}" fill="none" stroke="{ROXO_LUZ}" stroke-width="1.5"/>')
+        el.append(f'<line class="fluxo" x1="{cx}" y1="{a + h}" x2="{cx}" y2="{b - 2}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 6"/>')
+        el.append(triangulo(cx, b - 6, 5, ROXO_LUZ, "baixo"))
     if "volta" in d:  # laço de aprendizado: do último de volta pra uma peça de cima
         de, para = d["volta"]
         xl = x_col + w_col
         y_de, y_para = ys[de] + h / 2, ys[para] + h / 2
-        el.append(f'<path class="fluxo" d="M{xl},{y_de} H{xl + 36} V{y_para} H{xl + 8}" fill="none" stroke="{TERMINAL}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
-        el.append(f'<path d="M{xl + 14},{y_para - 5} L{xl + 8},{y_para} L{xl + 14},{y_para + 5}" fill="none" stroke="{TERMINAL}" stroke-width="1.5"/>')
-        el.append(f'<text x="{xl + 44}" y="{(y_de + y_para) / 2}" font-family="{MONO}" font-size="12" fill="{TERMINAL}" opacity=".85" transform="rotate(90 {xl + 44} {(y_de + y_para) / 2})" text-anchor="middle">{escape(d["volta_rotulo"])}</text>')
+        el.append(f'<path class="fluxo" d="M{xl},{y_de} H{xl + 36} V{y_para} H{xl + 10}" fill="none" stroke="{DOENTE}" stroke-opacity=".75" stroke-width="2" stroke-dasharray="4 6"/>')
+        el.append(f'<polygon points="{xl + 14},{y_para - 5} {xl + 6},{y_para} {xl + 14},{y_para + 5}" fill="{DOENTE}"/>')
+        el.append(f'<text x="{xl + 46}" y="{(y_de + y_para) / 2}" font-family="{HUD}" font-size="10" letter-spacing="1" fill="{DOENTE}" opacity=".9" transform="rotate(90 {xl + 46} {(y_de + y_para) / 2})" text-anchor="middle">{escape(d["volta_rotulo"])}</text>')
     if tem_lado:
         i, nome, sub = d["lado"]
         xs, ws = x_col + w_col + 26, L - (x_col + w_col + 26) - 20
         y = ys[i]
-        el.append(f'<line class="fluxo" x1="{x_col + w_col}" y1="{y + h / 2}" x2="{xs}" y2="{y + h / 2}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/>')
-        el.append(f'<rect x="{xs}" y="{y}" width="{ws}" height="{h}" rx="10" fill="{CAIXA}" stroke="{BORDA}"/>'
-                  f'<text x="{xs + ws / 2}" y="{y + 29}" text-anchor="middle" font-family="{SG}" font-size="18" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
-                  f'<text x="{xs + ws / 2}" y="{y + 52}" text-anchor="middle" font-family="{SG}" font-size="14" fill="{LILAS}">{escape(sub)}</text>')
+        el.append(f'<line class="fluxo" x1="{x_col + w_col}" y1="{y + h / 2}" x2="{xs}" y2="{y + h / 2}" stroke="{ROXO_LUZ}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 6"/>')
+        tam = min(18, (ws - 16) / largura(nome, "PX", 1, 700))
+        el.append(f'<polygon points="{chanfro(xs, y, ws, h, 8)}" fill="{CAIXA}" stroke="{BORDA}"/>'
+                  f'<text x="{xs + ws / 2}" y="{y + 30}" text-anchor="middle" font-family="{PX}" font-size="{tam:.1f}" font-weight="700" fill="{TINTA}">{escape(nome)}</text>'
+                  f'<text x="{xs + ws / 2}" y="{y + 52}" text-anchor="middle" font-family="{PX}" font-size="13" fill="{CINZA}">{escape(sub)}</text>')
     for k, (nome, sub) in enumerate(d["pecas"]):
+        assert largura(sub, "PX", 15) < w_col - 24, f"subtítulo largo demais: {sub}"
         el.append(caixa(x_col, ys[k], w_col, nome, sub, destaque=(k == len(ys) - 1)))
-    # um pontinho que desce pelo caminho todo
-    el.append(f'<circle class="pulso" cx="{cx}" cy="{ys[0] + h}" r="3.5" fill="{TERMINAL}" filter="url(#brilho)"/>')
+    # uma brasa que desce pelo caminho todo
+    el.append(f'<rect class="pulso" x="{cx - 3.5}" y="{ys[0] + h}" width="7" height="7" fill="{OCASO}" filter="url(#brilho)"/>')
     queda = ys[-1] - ys[0] - h
     css = f"""
-  .fluxo {{ animation: fluxo 2.6s linear infinite; }}
-  @keyframes fluxo {{ to {{ stroke-dashoffset: -18; }} }}
-  .pulso {{ animation: desce 9s ease-in-out infinite; }}
+  .fluxo {{ animation: fluxo 4s linear infinite; }}
+  @keyframes fluxo {{ to {{ stroke-dashoffset: -20; }} }}
+  .pulso {{ animation: desce 12s ease-in-out infinite; }}
   @keyframes desce {{ 0% {{ transform: translateY(0); opacity: 0; }} 8% {{ opacity: 1; }} 90% {{ opacity: 1; }} 100% {{ transform: translateY({queda + h}px); opacity: 0; }} }}"""
-    defs = f"""<defs><filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
-  <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter></defs>"""
     titulo = d["titulo"] + ": " + " → ".join(n for n, _ in d["pecas"])
-    grava(f"arquitetura-{chave}.svg", svg(L, A, defs + "\n" + "\n".join(el), titulo, css))
+    grava(f"arquitetura-{chave}.svg", svg(L, A, "\n".join(el), titulo, css))
 
 
 def botoes() -> None:
     for chave, rotulo in (("email", "e-mail"), ("linkedin", "linkedin"), ("github", "repositórios")):
         L, A = 220, 56
-        corpo = f"""<rect x=".75" y=".75" width="{L - 1.5}" height="{A - 1.5}" rx="12" fill="{NOITE}" stroke="{BORDA}" stroke-width="1.5"/>
-<text x="24" y="{A / 2 + 7}" font-family="{SG}" font-size="19" font-weight="700" fill="{TINTA}">{escape(rotulo)}</text>
-<text x="{L - 24}" y="{A / 2 + 7}" text-anchor="end" font-family="{SG}" font-size="19" fill="{ROXO_LUZ}">→</text>"""
+        corpo = f"""<polygon points="{chanfro(.75, .75, L - 1.5, A - 1.5, 10)}" fill="{NOITE}" stroke="{BORDA}" stroke-width="1.5"/>
+<polygon points="{chanfro(5, 5, L - 10, A - 10, 7)}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".14"/>
+<text x="24" y="{A / 2 + 7}" font-family="{PX}" font-size="20" font-weight="700" fill="{TINTA}">{escape(rotulo)}</text>
+{triangulo(L - 34, A / 2, 6, OCASO)}"""
         grava(f"botao-{chave}.svg", svg(L, A, corpo, rotulo.capitalize()))
 
 
 def rodape() -> None:
     L, A = 1200, 70
-    corpo = f"""<rect x="0" y="{A / 2}" width="{L / 2 - 150}" height="1" fill="{ROXO_LUZ}" opacity=".25"/>
-<rect x="{L / 2 + 150}" y="{A / 2}" width="{L / 2 - 150}" height="1" fill="{ROXO_LUZ}" opacity=".25"/>
-<text x="{L / 2}" y="{A / 2 + 6}" text-anchor="middle" font-family="{MONO}" font-size="15" letter-spacing="2" fill="{ROXO_LUZ}">progresso salvo<tspan class="vivo" fill="{TERMINAL}"> ●</tspan></text>"""
-    grava("rodape.svg", svg(L, A, corpo, "Progresso salvo.", CSS_VIVO, fontes=False))
+    w = largura(RODAPE, "HUD", 13, espaco=2) + 30
+    tracos = "".join(
+        f'<rect x="{x}" y="{A / 2 - 6}" width="6" height="2" fill="{ROXO_LUZ}" opacity=".3"/>'
+        for x in list(range(0, int(L / 2 - w / 2 - 20), 12)) + list(range(int(L / 2 + w / 2 + 20), L, 12))
+    )
+    corpo = f"""<g shape-rendering="crispEdges">{tracos}</g>
+<text x="{L / 2 - 8}" y="{A / 2}" text-anchor="middle" font-family="{HUD}" font-size="13" letter-spacing="2" fill="{ROXO_LUZ}">{escape(RODAPE)}</text>
+<rect x="{L / 2 + w / 2 - 14:.0f}" y="{A / 2 - 10}" width="8" height="8" fill="{DOENTE}" class="vivo"/>
+<text x="{L / 2}" y="{A / 2 + 22}" text-anchor="middle" font-family="{PX}" font-size="13" fill="{CINZA}" opacity=".45">{escape(RODAPE_2)}</text>"""
+    grava("rodape.svg", svg(L, A, corpo, RODAPE.capitalize() + ".", CSS_VIVO))
 
 
 if __name__ == "__main__":
