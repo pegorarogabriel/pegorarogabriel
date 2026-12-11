@@ -70,10 +70,10 @@ PROJETOS = {
 
 SOBRE_TITULO = "Oi, eu sou o Gabriel."
 SOBRE = [
-    "Aprendi a programar no técnico, fui estudar marketing na USP",
-    "e me encontrei no meio do caminho: nos processos.",
-    "Hoje desenho soluções e lidero um time técnico em operações.",
-    "Fora do expediente, construo as minhas próprias ferramentas.",
+    "Aprendi a programar no técnico e fui estudar marketing na USP.",
+    "Desde então vivo no meio do caminho entre as duas coisas.",
+    "Gosto de pegar um problema chato e transformar em ferramenta,",
+    "de preferência uma que eu mesmo vá usar no dia seguinte.",
 ]
 SOBRE_PE = "São Paulo, 25"
 

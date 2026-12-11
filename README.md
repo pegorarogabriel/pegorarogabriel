@@ -37,7 +37,7 @@
 <!-- Foto: assets/eu.png (quadrada). Para trocar, substitua o arquivo. -->
 <p align="center">
   <img src="assets/eu.png" width="23%" alt="Gabriel">
-  <img src="assets/sobre.svg" width="76%" alt="Oi, eu sou o Gabriel. Aprendi a programar no técnico, fui estudar marketing na USP e me encontrei no meio do caminho: nos processos. Hoje desenho soluções e lidero um time técnico em operações. Fora do expediente, construo as minhas próprias ferramentas. São Paulo, 25.">
+  <img src="assets/sobre.svg" width="76%" alt="Oi, eu sou o Gabriel. Aprendi a programar no técnico e fui estudar marketing na USP. Desde então vivo no meio do caminho entre as duas coisas. Gosto de pegar um problema chato e transformar em ferramenta, de preferência uma que eu mesmo vá usar no dia seguinte. São Paulo, 25.">
 </p>
 
 <img src="assets/trilha.svg" width="100%" alt="De 2017 pra cá. 2017, técnico em informática: primeiro código, não larguei mais. 2021, processos: virei o chato do &quot;por que isso é feito à mão?&quot;. 2023, primeiro robô: três pessoas no ctrl+c / ctrl+v viraram 30 minutos. 2025, engenheiro de processos: eu desenho a máquina, o time monta.">
