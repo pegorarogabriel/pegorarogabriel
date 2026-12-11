@@ -83,7 +83,7 @@ TRILHA = [
     ("2017", "técnico em informática", "primeiro código. não larguei mais."),
     ("2021", "processos", "virei o chato do \"por que isso é feito à mão?\""),
     ("2023", "primeiro robô", "três pessoas no ctrl+c / ctrl+v viraram 30 min."),
-    ("2025", "engenheiro de processos", "eu desenho a máquina, o time monta."),
+    ("2025", "engenheiro de processos", "cada vez mais soluções minhas no ar."),
 ]
 
 FORA_TEXTO = ("Videogame, principalmente os que te largam num mundo sem mapa e deixam você se perder "
@@ -346,9 +346,6 @@ def cabecalho() -> None:
     nevoa = (f'<rect class="nev1" x="-300" y="206" width="{L + 600}" height="70" fill="url(#nevoa)"/>'
              f'<rect class="nev2" x="-300" y="236" width="{L + 600}" height="50" fill="url(#nevoa)" opacity=".7"/>')
 
-    # a cidadezinha da torre do relógio, atrás da serra da frente
-    cidade, css_cidade = cidade_relogio(A)
-
     # um pontinho de luz que vaga sozinho perto da serra
     vagalume = f'<circle class="vaga" cx="420" cy="232" r="2.6" fill="#fff4dc" filter="url(#brilho)"/>'
 
@@ -383,20 +380,13 @@ def cabecalho() -> None:
 {longe}
 <rect width="{L}" height="{A}" fill="url(#pontilhado)" opacity=".16" shape-rendering="crispEdges"/>
 {nevoa}
-{cidade}
 {vagalume}
 {perto}
 </g>
 <polygon points="{chanfro(.5, .5, L - 1, A - 1, 18)}" fill="none" stroke="{BORDA}"/>
 <text x="70" y="82" font-family="{HUD}" font-size="16" letter-spacing="1" fill="{CINZA}">{escape(PROMPT)}</text>
 <rect class="cursor" x="{x_cursor:.0f}" y="68" width="10" height="16" fill="{DOENTE}"/>"""
-    grava("cabecalho.svg", svg(L, A, corpo, "Cidadezinha com torre do relógio no crepúsculo", css + css_cidade + CSS_CIDADE))
-
-
-CSS_CIDADE = """
-  .terraco { animation: vivo 7s ease-in-out infinite; }
-  .janela { animation: vivo 5s ease-in-out infinite; }
-  @keyframes vivo { 50% { opacity: .2; } }"""
+    grava("cabecalho.svg", svg(L, A, corpo, "Lua grande sobre a serra no crepúsculo", css))
 
 
 def cidade_sp(chao: float, x0: float, k: float) -> str:
@@ -428,43 +418,6 @@ def cidade_sp(chao: float, x0: float, k: float) -> str:
         cor = DOENTE if j == 4 else OCASO
         el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="3" fill="{cor}" opacity=".6"{cls}/>')
     return "<g>" + "".join(el) + "</g>"
-
-
-def cidade_relogio(chao: float) -> tuple[str, str]:
-    """Uma cidadezinha de telhados pontudos em volta de uma torre do relógio."""
-    F, T = "#140f20", f'stroke="{ROXO_LUZ}" stroke-opacity=".3"'
-    el = []
-    rnd = random.Random(31)
-
-    def casa(x, w, h, telhado):
-        el.append(f'<rect x="{x}" y="{chao - h}" width="{w}" height="{h}" fill="{F}" {T}/>')
-        el.append(f'<polygon points="{x - 4},{chao - h} {x + w / 2},{chao - h - telhado} {x + w + 4},{chao - h}" fill="{F}" {T}/>')
-        for _ in range(rnd.randint(0, 2)):
-            jx, jy = x + rnd.uniform(5, w - 10), chao - h + rnd.uniform(8, 30)
-            el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="5" fill="{OCASO}" opacity=".6"/>')
-
-    # casas de trás, depois a torre, depois as da frente
-    for x, w, h, t in ((250, 50, 92, 26), (318, 44, 108, 30), (560, 52, 100, 24), (626, 40, 116, 30), (700, 56, 88, 22)):
-        casa(x, w, h, t)
-    tx, tw, th = 452, 50, 196
-    topo = chao - th
-    el.append(f'<rect x="{tx}" y="{topo}" width="{tw}" height="{th}" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
-    el.append(f'<rect x="{tx - 5}" y="{topo}" width="{tw + 10}" height="7" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
-    el.append(f'<polygon points="{tx - 5},{topo} {tx + tw / 2},{topo - 40} {tx + tw + 5},{topo}" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
-    el.append(f'<line x1="{tx + tw / 2}" y1="{topo - 40}" x2="{tx + tw / 2}" y2="{topo - 52}" stroke="{ROXO_LUZ}" stroke-opacity=".5"/>')
-    rcx, rcy = tx + tw / 2, topo + 32
-    el.append(f'<polygon points="{poligono_regular(rcx, rcy, 17, 8, math.pi / 8)}" fill="{LUA}" fill-opacity=".2" stroke="{LUA}" stroke-opacity=".6"/>')
-    el.append("".join(f'<rect x="{rcx + 12 * math.cos(a) - 1:.1f}" y="{rcy + 12 * math.sin(a) - 1:.1f}" width="2" height="2" fill="{LUA}" opacity=".7"/>'
-                      for a in [i * math.pi / 2 for i in range(4)]))
-    el.append(f'<line class="ponteiro" x1="{rcx}" y1="{rcy}" x2="{rcx}" y2="{rcy - 12}" stroke="{OCASO}" stroke-width="2"/>')
-    el.append(f'<line x1="{rcx}" y1="{rcy}" x2="{rcx + 8}" y2="{rcy}" stroke="{LUA}" stroke-opacity=".8" stroke-width="2"/>')
-    el.append(f'<rect class="janela" x="{rcx - 3}" y="{topo + 70}" width="6" height="10" fill="{DOENTE}" opacity=".6"/>')
-    for x, w, h, t in ((384, 52, 72, 22), (514, 40, 66, 20)):
-        casa(x, w, h, t)
-    css = f"""
-  .ponteiro {{ transform-origin: {rcx}px {rcy}px; animation: gira 60s linear infinite; }}
-  @keyframes gira {{ to {{ transform: rotate(360deg); }} }}"""
-    return "<g>" + "".join(el) + "</g>", css
 
 
 def secao(chave: str) -> None:
