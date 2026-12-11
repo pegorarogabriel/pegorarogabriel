@@ -346,8 +346,8 @@ def cabecalho() -> None:
     nevoa = (f'<rect class="nev1" x="-300" y="206" width="{L + 600}" height="70" fill="url(#nevoa)"/>'
              f'<rect class="nev2" x="-300" y="236" width="{L + 600}" height="50" fill="url(#nevoa)" opacity=".7"/>')
 
-    # São Paulo atrás da serra da frente: o Copan e o Edifício Itália
-    cidade = cidade_sp(A)
+    # a cidadezinha da torre do relógio, atrás da serra da frente
+    cidade, css_cidade = cidade_relogio(A)
 
     # um pontinho de luz que vaga sozinho perto da serra
     vagalume = f'<circle class="vaga" cx="420" cy="232" r="2.6" fill="#fff4dc" filter="url(#brilho)"/>'
@@ -366,9 +366,6 @@ def cabecalho() -> None:
   @keyframes vaga {{ 0%, 100% {{ transform: translate(0,0); opacity: 0; }} 10% {{ opacity: .9; }}
     30% {{ transform: translate(60px,-18px); }} 55% {{ transform: translate(130px,4px); opacity: .7; }}
     80% {{ transform: translate(200px,-10px); opacity: .9; }} 92% {{ opacity: 0; }} }}
-  .terraco {{ animation: vivo 7s ease-in-out infinite; }}
-  .janela {{ animation: vivo 5s ease-in-out infinite; }}
-  @keyframes vivo {{ 50% {{ opacity: .2; }} }}
   .cursor {{ animation: pisca 2.4s steps(1) infinite; }}
   @keyframes pisca {{ 50% {{ opacity: 0; }} }}"""
 
@@ -393,37 +390,81 @@ def cabecalho() -> None:
 <polygon points="{chanfro(.5, .5, L - 1, A - 1, 18)}" fill="none" stroke="{BORDA}"/>
 <text x="70" y="82" font-family="{HUD}" font-size="16" letter-spacing="1" fill="{CINZA}">{escape(PROMPT)}</text>
 <rect class="cursor" x="{x_cursor:.0f}" y="68" width="10" height="16" fill="{DOENTE}"/>"""
-    grava("cabecalho.svg", svg(L, A, corpo, "Crepúsculo sobre a serra", css))
+    grava("cabecalho.svg", svg(L, A, corpo, "Cidadezinha com torre do relógio no crepúsculo", css + css_cidade + CSS_CIDADE))
 
 
-def cidade_sp(chao: float) -> str:
+CSS_CIDADE = """
+  .terraco { animation: vivo 7s ease-in-out infinite; }
+  .janela { animation: vivo 5s ease-in-out infinite; }
+  @keyframes vivo { 50% { opacity: .2; } }"""
+
+
+def cidade_sp(chao: float, x0: float, k: float) -> str:
     """O Copan, com a onda e as faixas de brise, e o Edifício Itália ao lado."""
     F, T = "#140f20", f'stroke="{ROXO_LUZ}" stroke-opacity=".3"'
     el = []
     # Edifício Itália: a lâmina alta com o terraço aceso no topo
-    ix, iw, ih = 600, 46, 170
+    ix, iw, ih = x0 + 270 * k, round(46 * k), round(170 * k)
     topo_i = chao - ih
-    el.append(f'<rect x="{ix}" y="{topo_i}" width="{iw}" height="{ih}" fill="{F}" {T}/>')
-    el.append(f'<rect x="{ix - 3}" y="{topo_i}" width="{iw + 6}" height="6" fill="{F}" {T}/>')
-    el.append(f'<rect class="terraco" x="{ix + 2}" y="{topo_i + 7}" width="{iw - 4}" height="2" fill="{OCASO}" opacity=".6"/>')
-    el.append("".join(f'<line x1="{x}" y1="{topo_i + 12}" x2="{x}" y2="{chao}" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>' for x in range(ix + 7, ix + iw, 8)))
+    el.append(f'<rect x="{ix:.0f}" y="{topo_i}" width="{iw}" height="{ih}" fill="{F}" {T}/>')
+    el.append(f'<rect x="{ix - 3:.0f}" y="{topo_i}" width="{iw + 6}" height="5" fill="{F}" {T}/>')
+    el.append(f'<rect class="terraco" x="{ix + 2:.0f}" y="{topo_i + 6}" width="{iw - 4}" height="2" fill="{OCASO}" opacity=".6"/>')
+    el.append("".join(f'<line x1="{x:.0f}" y1="{topo_i + 11}" x2="{x:.0f}" y2="{chao}" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>'
+                      for x in [ix + d for d in range(6, iw - 2, 6)]))
     # Copan: a onda com as faixas de brise
-    cx0, cw, ch = 330, 240, 120
-    onda = lambda y: f"M{cx0},{y} Q{cx0 + cw / 4},{y - 9} {cx0 + cw / 2},{y} T{cx0 + cw},{y}"
-    el.append(f'<path d="{onda(chao - ch)} V{chao} H{cx0} Z" fill="{F}" {T}/>')
-    el.append(f'<path d="{"".join(onda(y) + " " for y in range(chao - ch + 7, chao, 6))}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>')
+    cw, ch, amp = round(240 * k), round(120 * k), 9 * k
+    onda = lambda y: f"M{x0},{y} Q{x0 + cw / 4},{y - amp:.1f} {x0 + cw / 2},{y} T{x0 + cw},{y}"
+    el.append(f'<path d="{onda(chao - ch)} V{chao} H{x0} Z" fill="{F}" {T}/>')
+    el.append(f'<path d="{"".join(onda(y) + " " for y in range(chao - ch + 6, chao - 2, 5))}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>')
     # algumas janelas acesas
     rnd = random.Random(12)
-    for k in range(14):
-        if k % 3 == 0:
-            jx, jy = ix + rnd.uniform(5, iw - 9), topo_i + rnd.uniform(16, 90)
+    for j in range(12):
+        if j % 3 == 0:
+            jx, jy = ix + rnd.uniform(4, iw - 8), topo_i + rnd.uniform(14, ih * .55)
         else:
-            jx = cx0 + rnd.uniform(10, cw - 14)
-            jy = chao - ch + 10 + 6 * rnd.randint(0, 8) + 1
-        cls = ' class="janela"' if k == 4 else ""
-        cor = DOENTE if k == 4 else OCASO
+            jx = x0 + rnd.uniform(8, cw - 12)
+            jy = chao - ch + 8 + 5 * rnd.randint(0, int(ch / 5) - 3) + 1
+        cls = ' class="janela"' if j == 4 else ""
+        cor = DOENTE if j == 4 else OCASO
         el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="3" fill="{cor}" opacity=".6"{cls}/>')
     return "<g>" + "".join(el) + "</g>"
+
+
+def cidade_relogio(chao: float) -> tuple[str, str]:
+    """Uma cidadezinha de telhados pontudos em volta de uma torre do relógio."""
+    F, T = "#140f20", f'stroke="{ROXO_LUZ}" stroke-opacity=".3"'
+    el = []
+    rnd = random.Random(31)
+
+    def casa(x, w, h, telhado):
+        el.append(f'<rect x="{x}" y="{chao - h}" width="{w}" height="{h}" fill="{F}" {T}/>')
+        el.append(f'<polygon points="{x - 4},{chao - h} {x + w / 2},{chao - h - telhado} {x + w + 4},{chao - h}" fill="{F}" {T}/>')
+        for _ in range(rnd.randint(0, 2)):
+            jx, jy = x + rnd.uniform(5, w - 10), chao - h + rnd.uniform(8, 30)
+            el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="5" fill="{OCASO}" opacity=".6"/>')
+
+    # casas de trás, depois a torre, depois as da frente
+    for x, w, h, t in ((250, 50, 92, 26), (318, 44, 108, 30), (560, 52, 100, 24), (626, 40, 116, 30), (700, 56, 88, 22)):
+        casa(x, w, h, t)
+    tx, tw, th = 452, 50, 196
+    topo = chao - th
+    el.append(f'<rect x="{tx}" y="{topo}" width="{tw}" height="{th}" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
+    el.append(f'<rect x="{tx - 5}" y="{topo}" width="{tw + 10}" height="7" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
+    el.append(f'<polygon points="{tx - 5},{topo} {tx + tw / 2},{topo - 40} {tx + tw + 5},{topo}" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
+    el.append(f'<line x1="{tx + tw / 2}" y1="{topo - 40}" x2="{tx + tw / 2}" y2="{topo - 52}" stroke="{ROXO_LUZ}" stroke-opacity=".5"/>')
+    rcx, rcy = tx + tw / 2, topo + 32
+    el.append(f'<polygon points="{poligono_regular(rcx, rcy, 17, 8, math.pi / 8)}" fill="{LUA}" fill-opacity=".2" stroke="{LUA}" stroke-opacity=".6"/>')
+    el.append("".join(f'<rect x="{rcx + 12 * math.cos(a) - 1:.1f}" y="{rcy + 12 * math.sin(a) - 1:.1f}" width="2" height="2" fill="{LUA}" opacity=".7"/>'
+                      for a in [i * math.pi / 2 for i in range(4)]))
+    el.append(f'<line class="ponteiro" x1="{rcx}" y1="{rcy}" x2="{rcx}" y2="{rcy - 12}" stroke="{OCASO}" stroke-width="2"/>')
+    el.append(f'<line x1="{rcx}" y1="{rcy}" x2="{rcx + 8}" y2="{rcy}" stroke="{LUA}" stroke-opacity=".8" stroke-width="2"/>')
+    el.append(f'<rect class="janela" x="{rcx - 3}" y="{topo + 70}" width="6" height="10" fill="{DOENTE}" opacity=".6"/>')
+    for x, w, h, t in ((384, 52, 72, 22), (514, 40, 66, 20)):
+        casa(x, w, h, t)
+    css = f"""
+  .ponteiro {{ transform-origin: {rcx}px {rcy}px; animation: gira 60s linear infinite; }}
+  @keyframes gira {{ to {{ transform: rotate(360deg); }} }}"""
+    return "<g>" + "".join(el) + "</g>", css
 
 
 def secao(chave: str) -> None:
@@ -580,8 +621,8 @@ def sobre() -> None:
 
 
 def trilha() -> None:
-    """A carreira como um registro: uma lista seca."""
-    L, A = 1200, 330
+    """A carreira como um registro: lista seca em cima, o Copan e o Itália de madrugada embaixo."""
+    L, A = 1200, 480
     y0, passo = 140, 50
     el = [
         f'<rect width="{L}" height="{A}" fill="url(#ceuT)"/>',
@@ -602,12 +643,29 @@ def trilha() -> None:
         else:
             el.append("".join(f'<rect x="{x}" y="{y + 18}" width="2" height="2" fill="{BORDA}"/>' for x in range(48, L - 48, 8)))
 
+    # São Paulo de madrugada: o Copan e o Edifício Itália, com o elevado na frente
+    base, deck = A - 34, A - 80
+    el.append(cidade_sp(deck, 150, .5))
+    el.append(f'<rect class="nevT" x="-200" y="{deck - 50}" width="{L + 400}" height="60" fill="url(#nevoaT)"/>')
+    el.append(f'<rect x="24" y="{deck}" width="{L - 48}" height="8" fill="{BREU}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
+    for x in range(80, L - 40, 90):
+        el.append(f'<polygon points="{x - 7},{deck + 8} {x + 7},{deck + 8} {x + 4},{base} {x - 4},{base}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
+    el.append(f'<line x1="24" y1="{base}" x2="{L - 24}" y2="{base}" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
+    el.append(f'<rect class="farol" x="24" y="{deck - 5}" width="5" height="3" fill="{OCASO}"/>')
 
     css = f"""
-{CSS_VIVO}"""
+  .farol {{ animation: farol 24s linear infinite; }}
+  @keyframes farol {{ 0% {{ transform: translateX(0); opacity: 0; }} 5% {{ opacity: .9; }} 95% {{ opacity: .9; }} 100% {{ transform: translateX({L - 48}px); opacity: 0; }} }}
+  .nevT {{ animation: nevT 40s ease-in-out infinite alternate; }}
+  @keyframes nevT {{ to {{ transform: translateX(160px); }} }}
+  .terraco {{ animation: vivo 7s ease-in-out infinite; }}
+  .janela {{ animation: vivo 5s ease-in-out infinite; }}{CSS_VIVO}"""
     defs = f"""<defs>{defs_comuns()}
   <linearGradient id="ceuT" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="{NOITE}"/><stop offset=".6" stop-color="#140d22"/><stop offset="1" stop-color="#2a1028"/>
+  </linearGradient>
+  <linearGradient id="nevoaT" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{DOENTE}" stop-opacity="0"/><stop offset=".6" stop-color="{DOENTE}" stop-opacity=".1"/><stop offset="1" stop-color="{DOENTE}" stop-opacity="0"/>
   </linearGradient>
   <clipPath id="corteT"><polygon points="{chanfro(0, 0, L, A, 16)}"/></clipPath>
 </defs>"""
