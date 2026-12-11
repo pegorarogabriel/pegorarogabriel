@@ -346,6 +346,9 @@ def cabecalho() -> None:
     nevoa = (f'<rect class="nev1" x="-300" y="206" width="{L + 600}" height="70" fill="url(#nevoa)"/>'
              f'<rect class="nev2" x="-300" y="236" width="{L + 600}" height="50" fill="url(#nevoa)" opacity=".7"/>')
 
+    # São Paulo atrás da serra da frente: o Copan e o Edifício Itália
+    cidade = cidade_sp(A)
+
     # um pontinho de luz que vaga sozinho perto da serra
     vagalume = f'<circle class="vaga" cx="420" cy="232" r="2.6" fill="#fff4dc" filter="url(#brilho)"/>'
 
@@ -363,7 +366,9 @@ def cabecalho() -> None:
   @keyframes vaga {{ 0%, 100% {{ transform: translate(0,0); opacity: 0; }} 10% {{ opacity: .9; }}
     30% {{ transform: translate(60px,-18px); }} 55% {{ transform: translate(130px,4px); opacity: .7; }}
     80% {{ transform: translate(200px,-10px); opacity: .9; }} 92% {{ opacity: 0; }} }}
-  .dois {{ animation: pisca 2s steps(1) infinite; }}
+  .terraco {{ animation: vivo 7s ease-in-out infinite; }}
+  .janela {{ animation: vivo 5s ease-in-out infinite; }}
+  @keyframes vivo {{ 50% {{ opacity: .2; }} }}
   .cursor {{ animation: pisca 2.4s steps(1) infinite; }}
   @keyframes pisca {{ 50% {{ opacity: 0; }} }}"""
 
@@ -381,6 +386,7 @@ def cabecalho() -> None:
 {longe}
 <rect width="{L}" height="{A}" fill="url(#pontilhado)" opacity=".16" shape-rendering="crispEdges"/>
 {nevoa}
+{cidade}
 {vagalume}
 {perto}
 </g>
@@ -388,6 +394,36 @@ def cabecalho() -> None:
 <text x="70" y="82" font-family="{HUD}" font-size="16" letter-spacing="1" fill="{CINZA}">{escape(PROMPT)}</text>
 <rect class="cursor" x="{x_cursor:.0f}" y="68" width="10" height="16" fill="{DOENTE}"/>"""
     grava("cabecalho.svg", svg(L, A, corpo, "Crepúsculo sobre a serra", css))
+
+
+def cidade_sp(chao: float) -> str:
+    """O Copan, com a onda e as faixas de brise, e o Edifício Itália ao lado."""
+    F, T = "#140f20", f'stroke="{ROXO_LUZ}" stroke-opacity=".3"'
+    el = []
+    # Edifício Itália: a lâmina alta com o terraço aceso no topo
+    ix, iw, ih = 600, 46, 170
+    topo_i = chao - ih
+    el.append(f'<rect x="{ix}" y="{topo_i}" width="{iw}" height="{ih}" fill="{F}" {T}/>')
+    el.append(f'<rect x="{ix - 3}" y="{topo_i}" width="{iw + 6}" height="6" fill="{F}" {T}/>')
+    el.append(f'<rect class="terraco" x="{ix + 2}" y="{topo_i + 7}" width="{iw - 4}" height="2" fill="{OCASO}" opacity=".6"/>')
+    el.append("".join(f'<line x1="{x}" y1="{topo_i + 12}" x2="{x}" y2="{chao}" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>' for x in range(ix + 7, ix + iw, 8)))
+    # Copan: a onda com as faixas de brise
+    cx0, cw, ch = 330, 240, 120
+    onda = lambda y: f"M{cx0},{y} Q{cx0 + cw / 4},{y - 9} {cx0 + cw / 2},{y} T{cx0 + cw},{y}"
+    el.append(f'<path d="{onda(chao - ch)} V{chao} H{cx0} Z" fill="{F}" {T}/>')
+    el.append(f'<path d="{"".join(onda(y) + " " for y in range(chao - ch + 7, chao, 6))}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>')
+    # algumas janelas acesas
+    rnd = random.Random(12)
+    for k in range(14):
+        if k % 3 == 0:
+            jx, jy = ix + rnd.uniform(5, iw - 9), topo_i + rnd.uniform(16, 90)
+        else:
+            jx = cx0 + rnd.uniform(10, cw - 14)
+            jy = chao - ch + 10 + 6 * rnd.randint(0, 8) + 1
+        cls = ' class="janela"' if k == 4 else ""
+        cor = DOENTE if k == 4 else OCASO
+        el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="3" fill="{cor}" opacity=".6"{cls}/>')
+    return "<g>" + "".join(el) + "</g>"
 
 
 def secao(chave: str) -> None:
@@ -544,8 +580,8 @@ def sobre() -> None:
 
 
 def trilha() -> None:
-    """A carreira como um registro: lista seca em cima, São Paulo de madrugada embaixo."""
-    L, A = 1200, 480
+    """A carreira como um registro: uma lista seca."""
+    L, A = 1200, 330
     y0, passo = 140, 50
     el = [
         f'<rect width="{L}" height="{A}" fill="url(#ceuT)"/>',
@@ -566,79 +602,12 @@ def trilha() -> None:
         else:
             el.append("".join(f'<rect x="{x}" y="{y + 18}" width="2" height="2" fill="{BORDA}"/>' for x in range(48, L - 48, 8)))
 
-    # São Paulo de madrugada: Copan, Itália, MASP, Banespa e a ponte estaiada, sobre o elevado
-    base, deck = A - 34, A - 80
-    F, T = "#120e1e", f'stroke="{ROXO_LUZ}" stroke-opacity=".26"'
-    # prédios comuns, ao fundo
-    corpos = [(40, 56, 34), (250, 44, 44), (330, 40, 26), (560, 48, 30), (612, 40, 48),
-              (760, 52, 40), (820, 44, 58), (1120, 56, 34)]
-    for x, w, h in corpos:
-        el.append(f'<rect x="{x}" y="{deck - h}" width="{w}" height="{h}" fill="{F}" stroke="{ROXO_LUZ}" stroke-opacity=".18"/>')
-    # Copan: a onda com as faixas de brise
-    cx0, cw, ch = 100, 140, 64
-    onda = lambda y: f"M{cx0},{y} Q{cx0 + cw / 4},{y - 6} {cx0 + cw / 2},{y} T{cx0 + cw},{y}"
-    el.append(f'<path d="{onda(deck - ch)} V{deck} H{cx0} Z" fill="{F}" {T}/>')
-    el.append(f'<path d="{"".join(onda(y) + " " for y in range(deck - ch + 6, deck - 2, 5))}" fill="none" stroke="{ROXO_LUZ}" stroke-opacity=".2"/>')
-    # Edifício Itália: a lâmina alta com o terraço no topo
-    ix, iw, ih = 284, 30, 86
-    el.append(f'<rect x="{ix}" y="{deck - ih}" width="{iw}" height="{ih}" fill="{F}" {T}/>')
-    el.append(f'<rect x="{ix - 2}" y="{deck - ih}" width="{iw + 4}" height="4" fill="{F}" {T}/>')
-    el.append("".join(f'<line x1="{x}" y1="{deck - ih + 8}" x2="{x}" y2="{deck - 2}" stroke="{ROXO_LUZ}" stroke-opacity=".12"/>' for x in range(ix + 6, ix + iw, 6)))
-    # MASP: a caixa de vidro presa no pórtico vermelho, vão livre embaixo
-    mx0, mw = 396, 128
-    el.append(f'<rect x="{mx0 + 6}" y="{deck - 44}" width="{mw - 12}" height="22" fill="{F}" {T}/>')
-    el.append("".join(f'<line x1="{mx0 + 8}" y1="{y}" x2="{mx0 + mw - 8}" y2="{y}" stroke="{ROXO_LUZ}" stroke-opacity=".22"/>' for y in (deck - 37, deck - 30)))
-    vermelho = f'fill="{VINHO_LUZ}" fill-opacity=".85"'
-    el.append(f'<rect x="{mx0}" y="{deck - 50}" width="{mw}" height="6" {vermelho}/>')
-    el.append(f'<rect x="{mx0}" y="{deck - 50}" width="7" height="50" {vermelho}/>')
-    el.append(f'<rect x="{mx0 + mw - 7}" y="{deck - 50}" width="7" height="50" {vermelho}/>')
-    # Banespa: a torre em degraus com a antena piscando
-    bc = 700
-    y = deck
-    for w, h in ((46, 44), (34, 16), (24, 10), (14, 6)):
-        el.append(f'<rect x="{bc - w / 2}" y="{y - h}" width="{w}" height="{h}" fill="{F}" {T}/>')
-        y -= h
-    el.append(f'<line x1="{bc}" y1="{y}" x2="{bc}" y2="{y - 12}" stroke="{ROXO_LUZ}" stroke-opacity=".5"/>')
-    el.append(f'<rect class="antena" x="{bc - 1.5}" y="{y - 15}" width="3" height="3" fill="{VINHO_LUZ}"/>')
-    corpos += [(ix, iw, ih), (bc - 23, 46, 44)]
-    # ponte estaiada: o mastro em X e o leque de cabos
-    pc, ph = 1010, 88
-    topo = deck - ph
-    for de, para in ((pc - 24, pc + 4), (pc + 24, pc - 4)):
-        el.append(f'<line x1="{de}" y1="{deck}" x2="{para}" y2="{topo + 14}" stroke="{LUA}" stroke-opacity=".55" stroke-width="4"/>')
-    el.append(f'<rect x="{pc - 3}" y="{topo}" width="6" height="16" fill="{LUA}" fill-opacity=".55"/>')
-    for k in range(9):
-        y_cabo = topo + 4 + k * 2.4
-        for lado in (-1, 1):
-            xd = pc + lado * (40 + k * 16)
-            el.append(f'<line x1="{pc}" y1="{y_cabo:.1f}" x2="{xd}" y2="{deck}" stroke="{LUA}" stroke-opacity=".28"/>')
-    rnd = random.Random(12)
-    for k in range(16):
-        x, w, h = rnd.choice(corpos)
-        jx, jy = x + rnd.uniform(6, w - 12), deck - rnd.uniform(10, h - 10)
-        cls = ' class="janela"' if k == 3 else ""
-        cor = DOENTE if k == 3 else OCASO
-        el.append(f'<rect x="{jx:.0f}" y="{jy:.0f}" width="4" height="4" fill="{cor}" opacity=".55"{cls}/>')
-    el.append(f'<rect class="nevT" x="-200" y="{deck - 50}" width="{L + 400}" height="60" fill="url(#nevoaT)"/>')
-    el.append(f'<rect x="24" y="{deck}" width="{L - 48}" height="8" fill="{BREU}" stroke="{ROXO_LUZ}" stroke-opacity=".4"/>')
-    for x in range(80, L - 40, 90):
-        el.append(f'<polygon points="{x - 7},{deck + 8} {x + 7},{deck + 8} {x + 4},{base} {x - 4},{base}" fill="#120e1e" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
-    el.append(f'<line x1="24" y1="{base}" x2="{L - 24}" y2="{base}" stroke="{ROXO_LUZ}" stroke-opacity=".25"/>')
-    el.append(f'<rect class="farol" x="24" y="{deck - 5}" width="5" height="3" fill="{OCASO}"/>')
 
     css = f"""
-  .farol {{ animation: farol 24s linear infinite; }}
-  @keyframes farol {{ 0% {{ transform: translateX(0); opacity: 0; }} 5% {{ opacity: .9; }} 95% {{ opacity: .9; }} 100% {{ transform: translateX({L - 48}px); opacity: 0; }} }}
-  .antena {{ animation: vivo 3s steps(1) infinite; }}
-  .nevT {{ animation: nevT 40s ease-in-out infinite alternate; }}
-  @keyframes nevT {{ to {{ transform: translateX(160px); }} }}
-  .janela {{ animation: vivo 6s ease-in-out infinite; }}{CSS_VIVO}"""
+{CSS_VIVO}"""
     defs = f"""<defs>{defs_comuns()}
   <linearGradient id="ceuT" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="{NOITE}"/><stop offset=".6" stop-color="#140d22"/><stop offset="1" stop-color="#2a1028"/>
-  </linearGradient>
-  <linearGradient id="nevoaT" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{DOENTE}" stop-opacity="0"/><stop offset=".6" stop-color="{DOENTE}" stop-opacity=".1"/><stop offset="1" stop-color="{DOENTE}" stop-opacity="0"/>
   </linearGradient>
   <clipPath id="corteT"><polygon points="{chanfro(0, 0, L, A, 16)}"/></clipPath>
 </defs>"""
